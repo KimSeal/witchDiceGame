@@ -63,9 +63,16 @@ public class CharacterManager : MonoBehaviour
 
         diceChangeManager.Instance.updateDiceChange(idx, ref temp);
 
-
-
         return temp;
+    }
+
+    public Sprite getSkillImage(Skill skillTemp)
+    {
+        if(Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillTemp.getSkillName()) != null)
+        {
+            return Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillTemp.getSkillName());
+        }
+        return Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_none"); 
     }
 
     public Skill getSkillListDesc(int idx)

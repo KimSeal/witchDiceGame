@@ -33,11 +33,20 @@ public class diceChangeManager : MonoBehaviour
     public GameObject[] diceChangeButton = new GameObject[6];
     public GameObject[] diceChangeUpDownEntity = new GameObject[6];
     public GameObject[] diceChangeUpButton = new GameObject[6];
+    public Sprite[] diceChangeUpButtonSprite = new Sprite[6];
     public GameObject[] diceChangeDownButton = new GameObject[6];
+    public Sprite[] diceChangeDownButtonSprite = new Sprite[6];
     public Sprite[] diceChangeSprite = new Sprite[6];
 
+    public GameObject[] diceButtonOutline = new GameObject[6];
+    public Sprite[] outlineSprite =new Sprite[2];
+
+    public GameObject[] characterObj = new GameObject[4];
     public GameObject characterChangeButton;
     public Sprite[] characterChangeSprite = new Sprite[2];
+
+    public GameObject[] skillObj = new GameObject[2];
+    public GameObject[] skillOutline = new GameObject[2];
 
     public GameObject remainNum;
     public Sprite[] remainNumSprite = new Sprite[10];
@@ -81,7 +90,6 @@ public class diceChangeManager : MonoBehaviour
     }
     public void clickUpDownButton(int idx)
     {
-        
         // ex 03 : down 4th dice    14 : up 5th dice
         if (idx / 10 == 0) // down
         {
@@ -137,32 +145,38 @@ public class diceChangeManager : MonoBehaviour
 
     public void hoverInDiceButton(int idx)
     {
-        for (int i = 0; i < 6; i++) {
-            diceChangeButton[i].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0); 
-        }
-        diceChangeButton[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
+        diceButtonOutline[idx].GetComponent<SpriteRenderer>().sprite = outlineSprite[1];
     }
     public void hoverOutDiceButton()
     {
-       
+        for (int idx=0;idx<6;idx++)
+        {
+            diceButtonOutline[idx].GetComponent<SpriteRenderer>().sprite = outlineSprite[0];
+        }
     }
     public void clickDiceButton(int idx)
     {
-
+        jsonDataManager.Instance.setDiceChangeCost(curCharacter,idx, 0);
+        jsonDataManager.Instance.SavePlayerDataToJson();
+        useCost[curCharacter, idx] = 0;
+        updateAll();
     }
 
     public void hoverInCharacter(int idx)
     {
-
+        characterObj[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
+        ToolBarManager.Instance.setToolBar(CharacterManager.Instance.makeCurCharacter(idx));
     }
     public void hoverOutCharacter()
     {
-
+        characterObj[0].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+        characterObj[1].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+        ToolBarManager.Instance.toolBarOnOff(0);
     }
 
     public void clickCharacter(int idx)
     {
-
+        if (curCharacter != idx) clickCharacterChangeButton();
     }
 
     public void hoverInCharacterChangeButton()
@@ -182,7 +196,40 @@ public class diceChangeManager : MonoBehaviour
 
         if (curCharacter == 0) curCharacter = 1;
         else curCharacter = 0;
+
+        if (curCharacter == 0)
+        {
+            characterObj[3].GetComponent<Animator>().Play("Empty");
+            characterObj[2].GetComponent<Animator>().Play("downArrow");
+            characterObj[0].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.0f);
+            characterObj[1].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.7f);
+        }
+        else
+        {
+            characterObj[2].GetComponent<Animator>().Play("Empty");
+            characterObj[3].GetComponent<Animator>().Play("downArrow");
+            characterObj[1].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.0f);
+            characterObj[0].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.7f);
+        }
+
+        for (int skillIdx = 0; skillIdx < 2; skillIdx++)
+        {
+            skillObj[skillIdx].GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getSkillImage(CharacterManager.Instance.makeCurCharacter(curCharacter).skillUse(skillIdx));
+        }
+        hoverOutSkill();
         updateAll();
+    }
+
+    public void hoverInSkill(int idx)
+    {
+        ToolBarManager.Instance.setToolBar(CharacterManager.Instance.makeCurCharacter(curCharacter).skillUse(idx));
+        skillOutline[idx].GetComponent<SpriteRenderer>().sprite = outlineSprite[1];
+    }
+    public void hoverOutSkill()
+    {
+        ToolBarManager.Instance.toolBarOnOff(0);
+        skillOutline[0].GetComponent<SpriteRenderer>().sprite = outlineSprite[0];
+        skillOutline[1].GetComponent<SpriteRenderer>().sprite = outlineSprite[0];
     }
 
     public int getRemainCost()
@@ -203,16 +250,14 @@ public class diceChangeManager : MonoBehaviour
     public void updateAll()
     {
         for (int i = 0; i < 6; i++) {
+            if(useCost[curCharacter, i] > 0) diceChangeUpButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeUpButtonSprite[useCost[curCharacter, i] ];
+            else diceChangeUpButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeUpButtonSprite[0];
+
+            if (useCost[curCharacter, i] < 0) diceChangeDownButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeDownButtonSprite[useCost[curCharacter, i] * -1];
+            else diceChangeDownButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeDownButtonSprite[0];
+
             diceChangeButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeSprite[((getDiceInitNum(i) - 1 + useCost[curCharacter, i] + 6) % 6) ];
         }
-        Debug.Log(
-            ((getDiceInitNum(0) - 1 + useCost[curCharacter, 0] + 6) % 6).ToString() + "_" +
-            ((getDiceInitNum(1) - 1 + useCost[curCharacter, 1] + 6) % 6).ToString() + "_" +
-            ((getDiceInitNum(2) - 1 + useCost[curCharacter, 2] + 6) % 6).ToString() + "_" +
-            ((getDiceInitNum(3) - 1 + useCost[curCharacter, 3] + 6) % 6).ToString() + "_" +
-            ((getDiceInitNum(4) - 1 + useCost[curCharacter, 4] + 6) % 6).ToString() + "_" +
-            ((getDiceInitNum(5) - 1 + useCost[curCharacter, 5] + 6) % 6).ToString() + "_" 
-            );
         characterChangeButton.GetComponent<SpriteRenderer>().sprite = characterChangeSprite[curCharacter];
         
         remainNum.GetComponent<SpriteRenderer>().sprite = remainNumSprite[fullCost - getRemainCost()];
@@ -244,7 +289,8 @@ public class diceChangeManager : MonoBehaviour
 
     public void enterDiceChange()
     {
-        curCharacter = 1;
+        curCharacter = 0;
+        clickCharacterChangeButton();
 
         for (int i = 0; i < 2; i++)
         {
@@ -253,6 +299,9 @@ public class diceChangeManager : MonoBehaviour
             } 
         }
         fullCost = 6;
+
+        characterObj[0].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.makeCurCharacter(0).getAnimator(true);
+        characterObj[1].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.makeCurCharacter(1).getAnimator(true);
 
         hoverOutCharacterChangeButton();
         hoverInDiceButton(0);

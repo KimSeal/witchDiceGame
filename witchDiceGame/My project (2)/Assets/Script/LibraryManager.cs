@@ -170,6 +170,20 @@ public class LibraryManager : MonoBehaviour
     private bool smokeSound = false;
     public void clickCurCharacter(int idx) {
 
+        if (idx < 10) //click으로 올 경우
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                jsonDataManager.Instance.setDiceChangeCost(idx, i, 0);
+            }
+            jsonDataManager.Instance.SavePlayerDataToJson();
+            Debug.Log("init Dice Cost");
+        }
+        else { 
+            idx -= 10; 
+        } //enter Library의 경우는 초기화 X
+        
+
         if (idx == 1 && jsonDataManager.Instance.getChapterRead(1,2) != 2)
         {
            
@@ -372,11 +386,11 @@ public class LibraryManager : MonoBehaviour
         smokeSound = false;
         curCharacterIdx = jsonDataManager.Instance.getCharacterSelect(0);
         curCharacterSelectIdx[0] = -1;
-        clickCurCharacter(0);
+        clickCurCharacter(10);
         
         curCharacterIdx = jsonDataManager.Instance.getCharacterSelect(1);
         curCharacterSelectIdx[1] = -1;
-        clickCurCharacter(1);
+        clickCurCharacter(11);
         smokeSound = true;
         curCharacterIdx = 0;
         hoverOutCurCharacter();
