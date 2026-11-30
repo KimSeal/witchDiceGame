@@ -36,17 +36,27 @@ public class TownManager : MonoBehaviour
     [SerializeField]GameObject clickAndImageChange;
 
     public int curTownIdx = 0;
-    public int[] townSound = new int[8];
+    private int[] townSound = new int[16];
     public bool townActive = false;
+    public int anotherTown = 0;
 
     public GameObject[] townNewMark = new GameObject[7];
 
+    public int getAnotherTown()
+    {
+        return anotherTown;
+    }
+    public void setAnotherTown(int val)
+    {
+        anotherTown = val;
+    }
+
     public bool getTownNewMark(int idx)
     {
-        if (idx == 0 && !jsonDataManager.Instance.getTowerMeet()) { //tower
+        if (idx == 1 && !jsonDataManager.Instance.getTowerMeet()) { //tower
             return true;
         }
-        if (idx == 1 &&
+        if (idx == 2 &&
             (jsonDataManager.Instance.getChapterRead(0,0) == 1 || jsonDataManager.Instance.getChapterRead(0, 1) == 1 || jsonDataManager.Instance.getChapterRead(0, 2) == 1 ||
             jsonDataManager.Instance.getChapterRead(1, 0) == 1 || jsonDataManager.Instance.getChapterRead(1, 1) == 1 || jsonDataManager.Instance.getChapterRead(1, 2) == 1 ||
             jsonDataManager.Instance.getChapterRead(2, 0) == 1 || jsonDataManager.Instance.getChapterRead(2, 1) == 1 || jsonDataManager.Instance.getChapterRead(2, 2) == 1 ||
@@ -56,14 +66,11 @@ public class TownManager : MonoBehaviour
             !jsonDataManager.Instance.getHomeMeet()) ) {//home
             return true;
         }
-        if (idx == 2 &&
+        if (idx == 3 &&
             (jsonDataManager.Instance.getChapterRead(0,2) == 2 && !jsonDataManager.Instance.getLibraryMeet())) {//library
             return true;
         }
-        if (idx == 3 &&
-            (jsonDataManager.Instance.getChapterRead(0, 2) == 2 && !jsonDataManager.Instance.getRecordArchiveMeet())){
-            return true;
-        }
+        
         if(idx == 4 &&
              (jsonDataManager.Instance.getChapterRead(1, 2) == 2 && !jsonDataManager.Instance.getFoodStreetMeet())){
             return true;
@@ -71,8 +78,14 @@ public class TownManager : MonoBehaviour
 
         if (idx == 7)//
         {
-            if(getTownNewMark(0) || getTownNewMark(1) || getTownNewMark(2) || getTownNewMark(3) || getTownNewMark(4) || getTownNewMark(5) || getTownNewMark(6))
+            if(getTownNewMark(1) || getTownNewMark(2) || getTownNewMark(3) || getTownNewMark(4) || getTownNewMark(5) || getTownNewMark(6))
                 return true;
+        }
+
+        if (idx == 8 &&
+           (jsonDataManager.Instance.getChapterRead(0, 2) == 2 && !jsonDataManager.Instance.getRecordArchiveMeet()))
+        { // archieve
+            return true;
         }
 
         return false;
@@ -85,6 +98,17 @@ public class TownManager : MonoBehaviour
 
     public void clickTownUI(int i)
     {
+        if (i == 0) // 보통마을
+        {
+            setAnotherTown(1);
+            i = 15;
+        }
+        if (i == 8) // 다른 마을
+        {
+            setAnotherTown(0);
+            i = 7;
+        }
+
         int curTownTemp2 = curTownIdx;
         AdventureReadyManager.Instance.exitAdventureReady();
         upDownManager.Instance.clickCharacterButton(-1);
@@ -98,9 +122,9 @@ public class TownManager : MonoBehaviour
         {
             TalkManager.Instance.makeTutorialLine(112f, -93f);
         }
-        
-        //0 : 타워 1 : 집 2: 도서관 3: 아카이브 4:음식거리   7: 로비
-        if (i == 0)
+
+        //1 : 타워 2 : 집 3: 도서관 4:음식거리  5: 주사위 변경 6 : 스킬 강화 7: 로비
+        if (i == 1)
         {
             if (!jsonDataManager.Instance.getTowerMeet())
             {
@@ -110,19 +134,19 @@ public class TownManager : MonoBehaviour
             SoundManager_Sfx.Instance.playSound(0);
             for (int cloudIdx = 0; cloudIdx < cloudObj.Length; cloudIdx++) cloudObj[cloudIdx].GetComponent<cloudMove>().cloudStop();
             AdventureReadyManager.Instance.enterAdventureReady();
-            curTownIdx = 0;
+            curTownIdx = 1;
             // clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_tower_on");
         }
-        if (i == 1)
+        if (i == 2)
         {
             SoundManager_Sfx.Instance.playSound(69);
             HomeManager.Instance.enterHome();
-            curTownIdx = 1;
+            curTownIdx = 2;
             //SoundManager_Main.Instance.stopSound(7);
             //fullUI.showFull("데모에선 막힌 구간입니다!\n본편을 기대해주세요!");
             //clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_home_on");
         }
-        if (i == 2)
+        if (i == 3)
         {
             if (!jsonDataManager.Instance.getLibraryMeet())
             {
@@ -133,19 +157,7 @@ public class TownManager : MonoBehaviour
             SoundManager_Sfx.Instance.playSound(70);
             CameraManager.Instance.updateInitPosition(new Vector3(-1500f, 0f, CameraManager.Instance.cameraPointZ()));
             LibraryManager.Instance.enterLibrary(0);
-            curTownIdx = 2;
-        }
-        if (i == 3)
-        {
-            if (!jsonDataManager.Instance.getRecordArchiveMeet())
-            {
-                jsonDataManager.Instance.recordArchiveMeet();
-                TalkManager.Instance.startTalk(53);
-            }
-            MapperManager.Instance.enterMapper();
             curTownIdx = 3;
-            SoundManager_Sfx.Instance.playSound(70);
-            CameraManager.Instance.updateInitPosition(new Vector3(-1000f, 0f, CameraManager.Instance.cameraPointZ()));
         }
         if (i == 4)
         {
@@ -185,6 +197,27 @@ public class TownManager : MonoBehaviour
             for (int cloudIdx = 0; cloudIdx < cloudObj.Length; cloudIdx++) cloudObj[cloudIdx].GetComponent<cloudMove>().cloudActive();
         }
 
+        if (i == 9)
+        {
+            if (!jsonDataManager.Instance.getRecordArchiveMeet())
+            {
+                jsonDataManager.Instance.recordArchiveMeet();
+                TalkManager.Instance.startTalk(53);
+            }
+            MapperManager.Instance.enterMapper();
+            curTownIdx = 9;
+            SoundManager_Sfx.Instance.playSound(70);
+            CameraManager.Instance.updateInitPosition(new Vector3(-1000f, 0f, CameraManager.Instance.cameraPointZ()));
+        }
+
+        if (i == 15)
+        {
+            curTownIdx = 15;
+            SoundManager_Sfx.Instance.playSound(70);
+            CameraManager.Instance.updateInitPosition(new Vector3(-1500f, -1000f, CameraManager.Instance.cameraPointZ()));
+        }
+
+
         if (townSound[curTownIdx] != townSound[curTownTemp2]) {
             SoundManager_Main.Instance.stopSound(townSound[curTownTemp2]);
             SoundManager_Main.Instance.playSound(townSound[curTownIdx]);
@@ -195,11 +228,23 @@ public class TownManager : MonoBehaviour
         //0 : 타워 1 : 집 2: 도서관 3: 마을
         //shakeTownText(i);
 
-        if (i == 0) clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_tower_on");
-        if (i == 1) clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_homeNew_on");
-        if (i == 2) clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_library_on");
-        if(i == 3) clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_Record Archieve_on");
-        if (i == 4) clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_town_on");
+        if (i == 1)
+        {
+            clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_tower_on");
+        }
+        if (i == 2)
+        {
+            clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_homeNew_on");
+        }
+        if (i == 3)
+        {
+            clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_library_on");
+        }
+        // if(i == 3) clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_Record Archieve_on");
+        if (i == 4)
+        {
+            clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_town_on");
+        }
     }
     public void hoverOutUIBtn()
     {
@@ -214,11 +259,11 @@ public class TownManager : MonoBehaviour
         setTownActive(true);
         if (CameraManager.Instance.getGoHomeButtonClicked())
         {
-            clickTownUI(1);
+            clickTownUI(8);
         }
         else
         {
-            clickTownUI(7);
+            clickTownUI(8);
         }
         
     }
@@ -226,6 +271,7 @@ public class TownManager : MonoBehaviour
     {
         
         upDownManager.Instance.hoverOutUnderTitleButton();
+        clickTownUI(8);
         clickTownUI(7);
         SoundManager_Sfx.Instance.playSound(0);
         CameraManager.Instance.updateInitPosition(new Vector3(-1500f, -500f, CameraManager.Instance.cameraPointZ()));
@@ -246,11 +292,16 @@ public class TownManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        anotherTown = 0;
         townActive = false;
         curTownIdx = 7;
-        townSound[0] = 7; townSound[1] = 19; townSound[2] = 20; townSound[3] = 20;
+        townSound[0] = 0;
+        townSound[1] = 7; townSound[2] = 19; townSound[3] = 20;
         townSound[4] = 7; townSound[5] = 7; townSound[6] = 7; townSound[7] = 7;
-        townSound[7] = 7;
+        
+        townSound[8] = 8;
+        townSound[9] = 20; townSound[10] = 20; townSound[11] = 20;
+        townSound[12] = 20; townSound[13] = 20; townSound[14] = 20; townSound[15] = 20;
         setTownActive(false);
         //Screen.SetResolution(1920, 1080, FullScreenMode.FullScreenWindow);
         //Screen.SetResolution(960, 540, FullScreenMode.Windowed);

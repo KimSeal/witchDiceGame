@@ -48,8 +48,11 @@ public class diceChangeManager : MonoBehaviour
     public GameObject[] skillObj = new GameObject[2];
     public GameObject[] skillOutline = new GameObject[2];
 
-    public GameObject remainNum;
+    public GameObject[] remainObj = new GameObject[7];
     public Sprite[] remainNumSprite = new Sprite[10];
+
+    public GameObject diceChangeBack;
+    public Sprite[] diceChangeBackSprite = new Sprite[2];
 
 
     private int curCharacter = 0;
@@ -202,7 +205,7 @@ public class diceChangeManager : MonoBehaviour
             characterObj[3].GetComponent<Animator>().Play("Empty");
             characterObj[2].GetComponent<Animator>().Play("downArrow");
             characterObj[0].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.0f);
-            characterObj[1].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.7f);
+            characterObj[1].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.7f);   
         }
         else
         {
@@ -211,6 +214,8 @@ public class diceChangeManager : MonoBehaviour
             characterObj[1].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.0f);
             characterObj[0].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.7f);
         }
+        diceChangeBack.GetComponent<SpriteRenderer>().sprite = diceChangeBackSprite[curCharacter];
+
 
         for (int skillIdx = 0; skillIdx < 2; skillIdx++)
         {
@@ -250,17 +255,24 @@ public class diceChangeManager : MonoBehaviour
     public void updateAll()
     {
         for (int i = 0; i < 6; i++) {
-            if(useCost[curCharacter, i] > 0) diceChangeUpButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeUpButtonSprite[useCost[curCharacter, i] ];
+            if (useCost[curCharacter, i] > 0) diceChangeUpButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeUpButtonSprite[useCost[curCharacter, i]];
             else diceChangeUpButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeUpButtonSprite[0];
 
             if (useCost[curCharacter, i] < 0) diceChangeDownButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeDownButtonSprite[useCost[curCharacter, i] * -1];
             else diceChangeDownButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeDownButtonSprite[0];
 
-            diceChangeButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeSprite[((getDiceInitNum(i) - 1 + useCost[curCharacter, i] + 6) % 6) ];
+            diceChangeButton[i].GetComponent<SpriteRenderer>().sprite = diceChangeSprite[((getDiceInitNum(i) - 1 + useCost[curCharacter, i] + 6) % 6)];
         }
         characterChangeButton.GetComponent<SpriteRenderer>().sprite = characterChangeSprite[curCharacter];
-        
-        remainNum.GetComponent<SpriteRenderer>().sprite = remainNumSprite[fullCost - getRemainCost()];
+
+        for (int i = 0; i < remainObj.Length; i++)
+        {
+            if (i < fullCost - getRemainCost())
+            {
+                remainObj[i].GetComponent<Animator>().Play("Idle");
+            }
+            else { remainObj[i].GetComponent<Animator>().Play("Empty"); }
+        }
     }
 
     public int getDiceInitNum(int idx)
@@ -289,8 +301,7 @@ public class diceChangeManager : MonoBehaviour
 
     public void enterDiceChange()
     {
-        curCharacter = 0;
-        clickCharacterChangeButton();
+        
 
         for (int i = 0; i < 2; i++)
         {
@@ -298,14 +309,23 @@ public class diceChangeManager : MonoBehaviour
                 useCost[i, j] = jsonDataManager.Instance.getDiceChangeCost(i, j);
             } 
         }
-        fullCost = 6;
-
+        fullCost = 0;
+        for (int i = 5; i >= 0; i--)
+        {
+            if (jsonDataManager.Instance.getChapterRead(0, 2) == 2)
+            {
+                fullCost = i + 1;
+                break;
+            }
+        }
         characterObj[0].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.makeCurCharacter(0).getAnimator(true);
         characterObj[1].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.makeCurCharacter(1).getAnimator(true);
 
         hoverOutCharacterChangeButton();
         hoverInDiceButton(0);
-        updateAll();
+
+        curCharacter = 0;
+        clickCharacterChangeButton();
     }
     public void exitDiceChange()
     {

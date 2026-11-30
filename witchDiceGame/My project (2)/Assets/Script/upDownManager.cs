@@ -353,14 +353,17 @@ public class upDownManager : MonoBehaviour
         goldRotateVal =0f;
         jewelRotateVal=0f;
 
-        townName[0] = "Tower";
-        townName[1] = "Home";
-        townName[2] = "Library";
-        townName[3] = "Archive";
+        townName[0] = "???";
+        townName[1] = "Tower";
+        townName[2] = "Home";
+        townName[3] = "Library";
         townName[4] = "Town";
         townName[5] = "???";
         townName[6] = "???";
         townName[7] = "Hill";
+
+        townName[8] = "???";
+        townName[9] = "Archive";
         initSet = false;
 
         clickWasteItemNoButton();
@@ -713,14 +716,15 @@ public class upDownManager : MonoBehaviour
         ToolBarManager.Instance.toolBarOnOff(0);
     }
 
-    public string[] townName = {"Tower", "Home", "Library", "Archieve", "Town", "???", "???", "Hill"};
+    private string[] townName = {"???", "Tower", "Home", "Library", "Town", "???", "???", "Hill",
+                                "???", "Archieve", "???", "???","???", "???", "???", "Hill",};
     
     public void hoverInUnderTownButton(int idx)
     {
         underSkillDescActive(false);
         if (townCondition(idx) ) // chapter1 clear
         {
-            skillDescUpdate("none", 0, 0, 0, 0, townName[idx], TalkManager.Instance.getDesc(30 + idx));
+            skillDescUpdate("none", 0, 0, 0, 0, townName[idx], TalkManager.Instance.getDesc(30 + ( TownManager.Instance.getAnotherTown() * 252) + idx));
             underHoverBar[1].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + townName[idx]);
         }
         else
@@ -737,33 +741,70 @@ public class upDownManager : MonoBehaviour
     {
         underSkillDescActive(true);
         for (int i = 0; i < underTownButton.Length; i++) {
-            if (townCondition(i)) { 
-                underTownButton[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + townName[i]);
-            }else
+            if (TownManager.Instance.getAnotherTown() == 0)
             {
-                underTownButton[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + "lock");
+                if (townCondition(i))
+                {
+                    underTownButton[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + townName[i]);
+                }
+                else
+                {
+                    underTownButton[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + "lock");
+                }
+            }
+            else
+            {
+                if (townCondition(i + 8))
+                {
+                    underTownButton[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + townName[i + 8]);
+                }
+                else
+                {
+                    underTownButton[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + "lock");
+                }
             }
             underTownOutline[i].GetComponent<Image>().sprite
                 = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_test_empty");
         }
-        underTownOutline[curTownIdx].GetComponent<Image>().sprite
+        underTownOutline[curTownIdx % 8].GetComponent<Image>().sprite
                 = Resources.Load<Sprite>("sprite/TestSprite/diceImage/outline1");
 
         TownManager.Instance.hoverOutUIBtn();
         skillDescUpdate("none", 0, 0, 0, 0, "", "");
         onOffUI(0, 0);
-        for (int i=0;i<8;i++) // new mark 관련
+        if (TownManager.Instance.getAnotherTown() == 0)
         {
-            if (TownManager.Instance.getTownNewMark(i)) {
-                underTownNewMark[i].GetComponent<Image>().sprite
-                    = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_newMark");
-            }
-            else
+            for (int i = 0; i < 8; i++) // new mark 관련
             {
-                underTownNewMark[i].GetComponent<Image>().sprite
-                = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_test_empty");
-            }
+                if (TownManager.Instance.getTownNewMark(i))
+                {
+                    underTownNewMark[i].GetComponent<Image>().sprite
+                        = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_newMark");
+                }
+                else
+                {
+                    underTownNewMark[i].GetComponent<Image>().sprite
+                    = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_test_empty");
+                }
 
+            }
+        }
+        else
+        {
+            for (int i = 0; i < 8; i++) // new mark 관련
+            {
+                if (TownManager.Instance.getTownNewMark(i + 8))
+                {
+                    underTownNewMark[i].GetComponent<Image>().sprite
+                        = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_newMark");
+                }
+                else
+                {
+                    underTownNewMark[i].GetComponent<Image>().sprite
+                    = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_test_empty");
+                }
+
+            }
         }
        
     }
@@ -871,32 +912,45 @@ public class upDownManager : MonoBehaviour
 
     public bool townCondition(int idx)
     {
-        if (idx == 0 || idx == 1 || idx == 7) {
+        if ((idx == 0 || idx == 8 || idx == 15)&& jsonDataManager.Instance.getChapterRead(0, 2) == 2)
+        { // another place point, another hill
             return true;
         }
-        if (idx == 2 && jsonDataManager.Instance.getChapterRead(0, 2) == 2) {
+        if (idx == 1 || idx == 2 || idx == 7) { // tower, home, hill
             return true;
         }
-        if (idx == 3 && jsonDataManager.Instance.getChapterRead(0, 2) == 2) {
+        if (idx == 3 && jsonDataManager.Instance.getChapterRead(0, 2) == 2) { // library
             return true;
         }
-        if (idx == 4 && jsonDataManager.Instance.getChapterRead(1,2) == 2)
+        if (idx == 4 && jsonDataManager.Instance.getChapterRead(1,2) == 2) // town
+        {
+            return true;
+        }
+        if (idx == 5 && jsonDataManager.Instance.getChapterRead(2, 2) == 2) // diceChange
+        {
+            return true;
+        }
+        if (idx == 6 && jsonDataManager.Instance.getChapterRead(3, 2) == 2) // skillAd
         {
             return true;
         }
 
-        // 
-        if (idx == 5) return true;
-        if (idx == 6) return true;
+        if (idx == 9 && jsonDataManager.Instance.getChapterRead(0, 2) == 2)
+        {
+            return true;
+        }
+
         return false;
     }
     public void clickUnderTownButton(int idx)
     {
-        
+        if (TownManager.Instance.getAnotherTown() == 1) idx += 8;
+
         clickUpperItemTypeInit(false);
         if (townCondition(idx))
         {
-            curTownIdx = idx;
+            if (idx != 0 && idx != 8) curTownIdx = idx;
+            else curTownIdx = 7 + (idx / 8);
             TownManager.Instance.clickTownUI(idx);
             hoverOutUnderTownButton();
         }
