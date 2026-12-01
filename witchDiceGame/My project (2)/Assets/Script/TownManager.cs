@@ -82,7 +82,7 @@ public class TownManager : MonoBehaviour
                 return true;
         }
 
-        if (idx == 8 &&
+        if (idx == 9 &&
            (jsonDataManager.Instance.getChapterRead(0, 2) == 2 && !jsonDataManager.Instance.getRecordArchiveMeet()))
         { // archieve
             return true;
@@ -115,6 +115,7 @@ public class TownManager : MonoBehaviour
         MapperManager.Instance.exitMapper();
         FoodStreetManager.Instance.exitFoodStreet();
         diceChangeManager.Instance.exitDiceChange();
+        skillUpgradeManager.Instance.exitSkillUpgrade();
 
         TalkManager.Instance.resetTutorialArrow();
 
@@ -184,9 +185,16 @@ public class TownManager : MonoBehaviour
             SoundManager_Sfx.Instance.playSound(70);
             CameraManager.Instance.updateInitPosition(new Vector3(-500f, -1500f, CameraManager.Instance.cameraPointZ()));
         }
+        if(i == 6)
+        {
+            curTownIdx = 6;
+            skillUpgradeManager.Instance.enterSkillUpgrade();
+            SoundManager_Sfx.Instance.playSound(70);
+            CameraManager.Instance.updateInitPosition(new Vector3(-1000f, -1500f, CameraManager.Instance.cameraPointZ()));
+        }
 
         if (i == 7) {
-            for (int newMarkIdx=0;newMarkIdx<7;newMarkIdx++)
+            for (int newMarkIdx=0;newMarkIdx<townNewMark.Length;newMarkIdx++)
             {
                 if (getTownNewMark(newMarkIdx)) townNewMark[newMarkIdx].GetComponent<Animator>().Play("NewEvent");
                 else townNewMark[newMarkIdx].GetComponent<Animator>().Play("Empty");

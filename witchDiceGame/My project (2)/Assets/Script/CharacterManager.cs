@@ -62,6 +62,10 @@ public class CharacterManager : MonoBehaviour
         }
 
         diceChangeManager.Instance.updateDiceChange(idx, ref temp);
+        if(idx == jsonDataManager.Instance.getUpgradeSkillCharacter()) //캐릭터 스킬 강화 시도시
+        {
+            skillUpgradeManager.Instance.updateCharacter(ref temp);
+        }
 
         return temp;
     }

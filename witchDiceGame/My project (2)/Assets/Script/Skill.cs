@@ -201,6 +201,10 @@ public class Skill
     }
     //예전 전투 시스템에 사용된것
 
+    public void setNeedDice(int idx, int val)
+    {
+        if (val >= 0) this.NeedDice[idx] = val;
+    }
     public int getNeedDice(int idx)
     {
         return this.NeedDice[idx];

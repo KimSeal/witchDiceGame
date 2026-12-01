@@ -198,6 +198,20 @@ public abstract class Character
         this.shadow = character.shadow;
         this.money = character.getMoney();
     }
+    public void upgradeSkill(int skillIdx)
+    {
+        if(skillIdx>=0) skillArr[skillIdx % 2] = new Skill(destiny.findSkill(skillIdx)); //짝수면 0번 스킬 홀수면 1번스킬 강화
+    }
+    public void skillDiceUpgrade(int idx, int val0, int val1, int val2, int val3)
+    {
+        if (idx >= 0)
+        {
+            skillArr[idx].setNeedDice(0, val0);
+            skillArr[idx].setNeedDice(1, val1);
+            skillArr[idx].setNeedDice(2, val2);
+            skillArr[idx].setNeedDice(3, val3);
+        }
+    }
 
     public RuntimeAnimatorController getAnimator(bool deadOk)
     {
@@ -306,7 +320,13 @@ public abstract class Character
         return this.dice.getDir();
     }
 
-
+    public void setSkillIdx(int idx, int val)
+    {
+        if (idx >= 0)
+        {
+            this.skillIdx[idx] = val;
+        }
+    }
     public void changeDiceNum(int idx, int val)
     {
         this.dice.setNum(idx, val);
