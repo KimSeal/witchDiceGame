@@ -213,7 +213,10 @@ public class Skill
     {
         return this.NeedDiceNum;
     }
-
+    public void setNeedDiceNum(int idx)
+    {
+        this.NeedDiceNum = idx;
+    }
     public string getSkillName()
     {
         return this.SkillName;

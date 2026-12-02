@@ -37,6 +37,8 @@ public class skillUpgradeManager : MonoBehaviour
     public GameObject[] newDiceArr = new GameObject[4];
     public GameObject[] newDiceButtonArr = new GameObject[4];
     public GameObject rerollButton;
+    public GameObject cancleButton;
+    public Sprite[] cancleButtonSprite = new Sprite[3];
 
     public GameObject[] characterButton = new GameObject[2];
     public GameObject[] characterArrow = new GameObject[2];
@@ -67,8 +69,12 @@ public class skillUpgradeManager : MonoBehaviour
         {
             characterTemp.setSkillIdx(jsonDataManager.Instance.getUpgradeSkillIdx(), 2 + jsonDataManager.Instance.getUpgradeSkillIdx());
             characterTemp.upgradeSkill(2 + jsonDataManager.Instance.getUpgradeSkillIdx());
-            characterTemp.skillDiceUpgrade(jsonDataManager.Instance.getUpgradeSkillIdx(),
-                jsonDataManager.Instance.getUpgradeSkillDice(0), jsonDataManager.Instance.getUpgradeSkillDice(1), jsonDataManager.Instance.getUpgradeSkillDice(2), jsonDataManager.Instance.getUpgradeSkillDice(3));
+            if (jsonDataManager.Instance.getUpgradeSkillDiceActive() == 1)
+            {
+                characterTemp.skillDiceUpgrade(jsonDataManager.Instance.getUpgradeSkillIdx(),
+                    jsonDataManager.Instance.getUpgradeSkillDice(0), jsonDataManager.Instance.getUpgradeSkillDice(1), jsonDataManager.Instance.getUpgradeSkillDice(2), jsonDataManager.Instance.getUpgradeSkillDice(3));
+            }
+
         }
     }
 
@@ -80,23 +86,32 @@ public class skillUpgradeManager : MonoBehaviour
         if (curCharacter == 0)
         {
             characterArrow[0].GetComponent<Animator>().Play("downArrow");
+            characterButton[0].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.0f);
             characterArrow[1].GetComponent<Animator>().Play("Empty");
+            characterButton[1].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.7f);
         }
         else
         {
             characterArrow[1].GetComponent<Animator>().Play("downArrow");
+            characterButton[1].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.0f);
             characterArrow[0].GetComponent<Animator>().Play("Empty");
+            characterButton[0].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.7f);
         }
 
         if (curSkill == -1)
         {
             skillArrow[0].GetComponent<Animator>().Play("Empty");
             skillArrow[1].GetComponent<Animator>().Play("Empty");
+            skillButton[0].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.7f);
+            skillButton[1].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.7f);
         }
         else
         {
             skillArrow[curSkill].GetComponent<Animator>().Play("downArrow");
             skillArrow[(curSkill+1) % 2].GetComponent<Animator>().Play("Empty");
+
+            skillButton[curSkill].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.0f);
+            skillButton[(curSkill + 1) % 2].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.7f);
         }
         curCharacterArr[0] = CharacterManager.Instance.makeCurCharacter(0);
         curCharacterArr[1] = CharacterManager.Instance.makeCurCharacter(1);
@@ -115,21 +130,43 @@ public class skillUpgradeManager : MonoBehaviour
         {
             curSelectSkillObj.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_none");
         }
-        for (int i = 0; i < 4; i++)
+        if (jsonDataManager.Instance.getUpgradeSkillDiceActive() == 1)
         {
-            if (jsonDataManager.Instance.getUpgradeSkillDice(i) <= 0)
+            for (int i = 0; i < 4; i++)
             {
-                newDiceButtonArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_0");
+                if (jsonDataManager.Instance.getUpgradeSkillDice(i) <= 0)
+                {
+                    newDiceButtonArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_0");
+                }
+                else
+                {
+                    newDiceButtonArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_" +
+                          jsonDataManager.Instance.getUpgradeSkillDice(i).ToString());
+                }
+                newDiceArr[i].GetComponent<SpriteRenderer>().sprite = newDiceButtonArr[i].GetComponent<SpriteRenderer>().sprite;
+            }
+            if (jsonDataManager.Instance.getUpgradeSkillDice(0) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(1) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(2) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(3) != -1)
+            {
+                cancleButton.GetComponent<SpriteRenderer>().sprite = cancleButtonSprite[1];
             }
             else
             {
-                newDiceButtonArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_" +
-                      jsonDataManager.Instance.getUpgradeSkillDice(i).ToString());
+                cancleButton.GetComponent<SpriteRenderer>().sprite = cancleButtonSprite[2];
             }
-
-            newDiceArr[i].GetComponent<SpriteRenderer>().sprite = newDiceButtonArr[i].GetComponent<SpriteRenderer>().sprite;
         }
-
+        else
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                newDiceButtonArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_0");
+                newDiceArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_" +
+                    new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(curSkill + 2)).getNeedDice(i).ToString());
+            }
+            cancleButton.GetComponent<SpriteRenderer>().sprite = cancleButtonSprite[0];
+        }
 
         if (curSkill >= 0)
         {
@@ -232,7 +269,58 @@ public class skillUpgradeManager : MonoBehaviour
     }
     public void clickRerollButton()
     {
+        int diceNum = Random.Range(1, 5);
+        for (int i = 0; i < 4; i++)
+        {
+            if (i < diceNum)
+            {
+                jsonDataManager.Instance.setUpgradeSkillDice(i, randomToDice(Random.Range(1, 18)));
+            }
+            else
+            {
+                jsonDataManager.Instance.setUpgradeSkillDice(i, 0);
+            }
+        }
+        jsonDataManager.Instance.setUpgradeSkillDiceActive(1);
+        updateAll();
+    }
 
+    public void hoverInCancleButton()
+    {
+        if (jsonDataManager.Instance.getUpgradeSkillDice(0) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(1) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(2) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(3) != -1)
+        {
+            cancleButton.GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
+        }
+    }
+    public void hoverOutCancleButton()
+    {
+        cancleButton.GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+    }
+    public void clickCancleButton()
+    {
+        if (jsonDataManager.Instance.getUpgradeSkillDiceActive() == 1)
+        {
+            jsonDataManager.Instance.setUpgradeSkillDiceActive(0);
+        }
+        else if(jsonDataManager.Instance.getUpgradeSkillDice(0) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(1) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(2) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(3) != -1 )
+        {
+            jsonDataManager.Instance.setUpgradeSkillDiceActive(1);
+        }
+        updateAll();
+    }
+
+    public int randomToDice(int val)
+    {
+        if (val <= 9) return val;
+        else if (val >= 14) return val + 8;
+        else if(val >=10) return val + 2;
+        return 0;
     }
 
     public void enterSkillUpgrade()

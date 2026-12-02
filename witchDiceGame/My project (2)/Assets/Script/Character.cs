@@ -210,6 +210,10 @@ public abstract class Character
             skillArr[idx].setNeedDice(1, val1);
             skillArr[idx].setNeedDice(2, val2);
             skillArr[idx].setNeedDice(3, val3);
+            if (val1 == 0) skillArr[idx].setNeedDiceNum(1);
+            else if (val2 == 0) skillArr[idx].setNeedDiceNum(2);
+            else if (val3 == 0) skillArr[idx].setNeedDiceNum(3);
+            else skillArr[idx].setNeedDiceNum(4);
         }
     }
 

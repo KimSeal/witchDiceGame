@@ -992,8 +992,14 @@ public class AdventureManager : MonoBehaviour
 
         CharacterManager.Instance.setTestCharacterSet();
         CameraManager.Instance.updateInitPosition(new Vector3(-500f, 0f, mainCamera.transform.position.z));
+
+        jsonDataManager.Instance.setUpgradeSkillDiceActive(0);
+        jsonDataManager.Instance.setUpgradeSkillDice(0, -1);
+        jsonDataManager.Instance.setUpgradeSkillDice(1, -1);
+        jsonDataManager.Instance.setUpgradeSkillDice(2, -1);
+        jsonDataManager.Instance.setUpgradeSkillDice(3, -1);
         //mainCamera.transform.position = new Vector3(-500f, 0f, mainCamera.transform.position.z);
-        
+
         resetDice();
         //지금은 시작 버튼 누르면 바로 시작
 

@@ -186,6 +186,9 @@ public class CharacterManager : MonoBehaviour
 
         myCharacter[2].setReviveUnit(true);
 
+        
+       
+
         //FoodStreetManager.Instance.upgradeInitStat(ref myCharacter[2]);
         //setFoodStreetInfo();
 

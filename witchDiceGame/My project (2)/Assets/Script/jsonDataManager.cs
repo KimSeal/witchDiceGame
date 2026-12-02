@@ -584,9 +584,11 @@ public class jsonDataManager : MonoBehaviour
     public int getUpgradeSkillCharacter() { return playerPlayData.getUpgradeSkillCharacter(); }
     public int getUpgradeSkillIdx() { return playerPlayData.getUpgradeSkillIdx(); }
     public int getUpgradeSkillDice(int idx) { return playerPlayData.getUpgradeSkillDice(idx); }
+    public int getUpgradeSkillDiceActive() { return playerPlayData.getUpgradeSkillDiceActive(); }
     public void setUpgradeSkillCharacter(int val) { playerPlayData.setUpgradeSkillCharacter(val); SavePlayerDataToJson(); }
     public void setUpgradeSkillIdx(int val) { playerPlayData.setUpgradeSkillIdx(val); SavePlayerDataToJson(); }
     public void setUpgradeSkillDice(int idx, int val) { playerPlayData.setUpgradeSkillDice(idx, val); SavePlayerDataToJson(); }
+    public void setUpgradeSkillDiceActive(int val) { playerPlayData.setUpgradeSkillDiceActive(val); SavePlayerDataToJson(); }
     public class PlayerPlayData
     {
         public int language;
@@ -646,13 +648,17 @@ public class jsonDataManager : MonoBehaviour
         public int upgradeSkillCharacter = 0 ;
         public int upgradeSkillIdx = -1;
         public int[] upgradeSkillDice = { -1,-1,-1,-1};
+        public int upgradeSkillDiceActive = 0;
 
         public int getUpgradeSkillCharacter(){ return upgradeSkillCharacter; }
         public int getUpgradeSkillIdx() { return upgradeSkillIdx; }
         public int getUpgradeSkillDice(int idx) { return upgradeSkillDice[idx]; }
+        public int getUpgradeSkillDiceActive() { return upgradeSkillDiceActive; }
         public void setUpgradeSkillCharacter(int val) { upgradeSkillCharacter = val; }
         public void setUpgradeSkillIdx(int val) { upgradeSkillIdx = val; }
         public void setUpgradeSkillDice(int idx, int val) { upgradeSkillDice[idx] = val; }
+
+        public void setUpgradeSkillDiceActive(int val) { upgradeSkillDiceActive = val; }
         public int getChangeDiceCost(int characterIdx, int diceIdx)
         {
             if (characterIdx == 0) return changeDiceCost0[diceIdx];
@@ -835,7 +841,7 @@ public class jsonDataManager : MonoBehaviour
             upgradeSkillDice[1] = -1;
             upgradeSkillDice[2] = -1;
             upgradeSkillDice[3] = -1;
-
+            upgradeSkillDiceActive = 0;
         }
         public PlayerPlayData(PlayerPlayData playerPlayerData)
         {
@@ -918,6 +924,7 @@ public class jsonDataManager : MonoBehaviour
             upgradeSkillDice[1] = playerPlayerData.upgradeSkillDice[1];
             upgradeSkillDice[2] = playerPlayerData.upgradeSkillDice[2];
             upgradeSkillDice[3] = playerPlayerData.upgradeSkillDice[3];
+            upgradeSkillDiceActive = playerPlayerData.upgradeSkillDiceActive;
         }
         public bool getTalkIdxOnOff()
         {
