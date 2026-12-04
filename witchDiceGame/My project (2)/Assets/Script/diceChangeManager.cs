@@ -31,6 +31,7 @@ public class diceChangeManager : MonoBehaviour
 
     [SerializeField]
     public GameObject[] diceChangeButton = new GameObject[6];
+    public Animator[] diceChangeAnim = new Animator[6];
     public GameObject[] diceChangeUpDownEntity = new GameObject[6];
     public GameObject[] diceChangeUpButton = new GameObject[6];
     public Sprite[] diceChangeUpButtonSprite = new Sprite[6];
@@ -48,6 +49,10 @@ public class diceChangeManager : MonoBehaviour
     public GameObject[] skillObj = new GameObject[2];
     public GameObject[] skillOutline = new GameObject[2];
 
+    public GameObject fireObj;
+    public GameObject drawfObj;
+    public GameObject woodObj;
+    public Sprite[] woodSpriteArr = new Sprite[7];
     public GameObject[] remainObj = new GameObject[7];
     public Sprite[] remainNumSprite = new Sprite[10];
 
@@ -70,6 +75,34 @@ public class diceChangeManager : MonoBehaviour
     void Update()
     {
         
+    }
+
+    public void hoverInWood()
+    {
+        woodObj.GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
+        for (int i=0;i<6;i++)
+        {
+            diceButtonOutline[i].GetComponent<SpriteRenderer>().sprite = outlineSprite[1];
+        }
+    }
+    public void hoverOutWood()
+    {
+        woodObj.GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+        for (int i = 0; i < 6; i++)
+        {
+            diceButtonOutline[i].GetComponent<SpriteRenderer>().sprite = outlineSprite[0];
+        }
+    }
+    public void clickWood()
+    {
+        for (int i=0;i<6;i++)
+        {
+            useCost[0, i] = 0;
+            useCost[1,i] = 0;
+            diceChangeAnim[i].Play("Fire");
+        }
+        updateAll();
+        hoverInWood();
     }
 
     public void hoverInUpDownButton(int idx)
@@ -112,6 +145,10 @@ public class diceChangeManager : MonoBehaviour
                     useCost[curCharacter, idx % 10] -= 1;
                 }
             }
+            else
+            {
+                return;
+            }
         }
         else if (idx / 10 == 1) // up
         {
@@ -131,6 +168,10 @@ public class diceChangeManager : MonoBehaviour
                     useCost[curCharacter, idx % 10] += 1;
                 }
             }
+            else
+            {
+                return;
+            }
         }
 
         for (int i = 0; i < 2; i++)
@@ -142,13 +183,16 @@ public class diceChangeManager : MonoBehaviour
             }
         }
         jsonDataManager.Instance.SavePlayerDataToJson();
-
+        diceChangeAnim[idx % 10].Play("Fire");
+        fireObj.GetComponent<Animator>().Play("Hit", -1, 0f);
         updateAll();
     }
 
     public void hoverInDiceButton(int idx)
     {
         diceButtonOutline[idx].GetComponent<SpriteRenderer>().sprite = outlineSprite[1];
+        drawfObj.GetComponent<Animator>().Play("Watch");
+        Debug.Log("watch");
     }
     public void hoverOutDiceButton()
     {
@@ -156,12 +200,22 @@ public class diceChangeManager : MonoBehaviour
         {
             diceButtonOutline[idx].GetComponent<SpriteRenderer>().sprite = outlineSprite[0];
         }
+        drawfObj.GetComponent<Animator>().Play("Idle");
+        Debug.Log("idle");
+
     }
     public void clickDiceButton(int idx)
     {
+        if(useCost[curCharacter, idx] == 0)
+        {
+            return;
+        }
         jsonDataManager.Instance.setDiceChangeCost(curCharacter,idx, 0);
         jsonDataManager.Instance.SavePlayerDataToJson();
         useCost[curCharacter, idx] = 0;
+
+        diceChangeAnim[idx].Play("Fire");
+        fireObj.GetComponent<Animator>().Play("Hit", -1, 0f);
         updateAll();
     }
 
@@ -273,6 +327,7 @@ public class diceChangeManager : MonoBehaviour
             }
             else { remainObj[i].GetComponent<Animator>().Play("Empty"); }
         }
+        woodObj.GetComponent<SpriteRenderer>().sprite = woodSpriteArr[fullCost - getRemainCost()];
     }
 
     public int getDiceInitNum(int idx)
@@ -301,8 +356,6 @@ public class diceChangeManager : MonoBehaviour
 
     public void enterDiceChange()
     {
-        
-
         for (int i = 0; i < 2; i++)
         {
             for (int j = 0; j < 6; j++) {
@@ -323,7 +376,7 @@ public class diceChangeManager : MonoBehaviour
 
         hoverOutCharacterChangeButton();
         hoverInDiceButton(0);
-
+        drawfObj.GetComponent<Animator>().Play("Idle",-1,0f);
         curCharacter = 0;
         clickCharacterChangeButton();
     }
