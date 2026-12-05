@@ -16,7 +16,7 @@ Shader "Custom/colorCoverOutline"
         SubShader
         {
             Tags { "RenderType" = "Transparent" "Queue" = "Transparent" }
-
+            Cull Off
             // 투명 처리를 위한 설정
             ZWrite Off
             ZTest LEqual

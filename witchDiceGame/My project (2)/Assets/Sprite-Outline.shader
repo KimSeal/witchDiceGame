@@ -7,6 +7,7 @@ Shader "Unlit/PixelOutline_reddit"
     }
         SubShader
      { Tags { "RenderType" = "Transparent" }
+     Cull Off
      Blend SrcAlpha OneMinusSrcAlpha
      LOD 100
      Pass

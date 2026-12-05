@@ -52,6 +52,7 @@ public class diceChangeManager : MonoBehaviour
     public GameObject fireObj;
     public GameObject drawfObj;
     public GameObject woodObj;
+    public GameObject remainNumObj;
     public Sprite[] woodSpriteArr = new Sprite[7];
     public GameObject[] remainObj = new GameObject[7];
     public Sprite[] remainNumSprite = new Sprite[10];
@@ -79,6 +80,7 @@ public class diceChangeManager : MonoBehaviour
 
     public void hoverInWood()
     {
+        ToolBarManager.Instance.setToolBarStat(6);
         woodObj.GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
         for (int i=0;i<6;i++)
         {
@@ -87,6 +89,7 @@ public class diceChangeManager : MonoBehaviour
     }
     public void hoverOutWood()
     {
+        ToolBarManager.Instance.toolBarOnOff(0);
         woodObj.GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
         for (int i = 0; i < 6; i++)
         {
@@ -99,7 +102,9 @@ public class diceChangeManager : MonoBehaviour
         {
             useCost[0, i] = 0;
             useCost[1,i] = 0;
-            diceChangeAnim[i].Play("Fire");
+            diceChangeAnim[i].Play("Fire", -1, 0f);
+            characterObj[0].GetComponent<Animator>().Play("Hit", -1, 0f);
+            characterObj[1].GetComponent<Animator>().Play("Hit", -1, 0f);
         }
         updateAll();
         hoverInWood();
@@ -112,10 +117,12 @@ public class diceChangeManager : MonoBehaviour
         //ex 05 : down 6th dice  ,  13 : up 4th dice
         if (idx / 10 == 1) // up
         {
+            ToolBarManager.Instance.setToolBarStat(10);
             diceChangeUpButton[idx % 10].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
         }
         else if(idx / 10 == 0) // down
         {
+            ToolBarManager.Instance.setToolBarStat(11);
             diceChangeDownButton[idx % 10].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
         }
     }
@@ -123,6 +130,7 @@ public class diceChangeManager : MonoBehaviour
     {
         diceChangeUpButton[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
         diceChangeDownButton[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+        ToolBarManager.Instance.toolBarOnOff(0);
     }
     public void clickUpDownButton(int idx)
     {
@@ -138,6 +146,7 @@ public class diceChangeManager : MonoBehaviour
                 if ((getDiceInitNum(idx % 10) - 1 + useCost[curCharacter, idx % 10] + 6) % 6 == 0)
                 {
                     //더이상 아래로 못가는 경우
+                    fullUI.showFull(140);
                     return;
                 }
                 else
@@ -147,6 +156,7 @@ public class diceChangeManager : MonoBehaviour
             }
             else
             {
+                fullUI.showFull(307);
                 return;
             }
         }
@@ -161,6 +171,7 @@ public class diceChangeManager : MonoBehaviour
                 if ((getDiceInitNum(idx % 10) - 1 + useCost[curCharacter, idx % 10] + 6) % 6 == 5)
                 {
                     //더이상 아래로 위로 못가는 경우
+                    fullUI.showFull(140);
                     return;
                 }
                 else
@@ -170,6 +181,7 @@ public class diceChangeManager : MonoBehaviour
             }
             else
             {
+                fullUI.showFull(307);
                 return;
             }
         }
@@ -183,16 +195,18 @@ public class diceChangeManager : MonoBehaviour
             }
         }
         jsonDataManager.Instance.SavePlayerDataToJson();
-        diceChangeAnim[idx % 10].Play("Fire");
+        diceChangeAnim[idx % 10].Play("Fire", -1, 0f);
         fireObj.GetComponent<Animator>().Play("Hit", -1, 0f);
+        characterObj[curCharacter].GetComponent<Animator>().Play("Hit", -1, 0f);
+
         updateAll();
     }
 
     public void hoverInDiceButton(int idx)
     {
+        ToolBarManager.Instance.setToolBarStat(12);
         diceButtonOutline[idx].GetComponent<SpriteRenderer>().sprite = outlineSprite[1];
         drawfObj.GetComponent<Animator>().Play("Watch");
-        Debug.Log("watch");
     }
     public void hoverOutDiceButton()
     {
@@ -201,7 +215,7 @@ public class diceChangeManager : MonoBehaviour
             diceButtonOutline[idx].GetComponent<SpriteRenderer>().sprite = outlineSprite[0];
         }
         drawfObj.GetComponent<Animator>().Play("Idle");
-        Debug.Log("idle");
+        ToolBarManager.Instance.toolBarOnOff(0);
 
     }
     public void clickDiceButton(int idx)
@@ -214,26 +228,46 @@ public class diceChangeManager : MonoBehaviour
         jsonDataManager.Instance.SavePlayerDataToJson();
         useCost[curCharacter, idx] = 0;
 
-        diceChangeAnim[idx].Play("Fire");
+        diceChangeAnim[idx].Play("Fire", -1, 0f);
         fireObj.GetComponent<Animator>().Play("Hit", -1, 0f);
+        characterObj[curCharacter].GetComponent<Animator>().Play("Hit",-1,0f);
         updateAll();
     }
 
     public void hoverInCharacter(int idx)
     {
-        characterObj[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
-        ToolBarManager.Instance.setToolBar(CharacterManager.Instance.makeCurCharacter(idx));
+        if (idx != 0 || characterObj[0].GetComponent<Animator>().runtimeAnimatorController != Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/animator_noneCharacter"))
+        {
+            characterObj[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
+            if (curCharacter == idx)
+            {
+                ToolBarManager.Instance.setToolBar(CharacterManager.Instance.makeCurCharacter(idx));
+            }
+            else
+            {
+                ToolBarManager.Instance.setToolBarStat(7 + idx);
+            }
+        }
+        
     }
     public void hoverOutCharacter()
     {
-        characterObj[0].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+        if (characterObj[0].GetComponent<Animator>().runtimeAnimatorController != Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/animator_noneCharacter"))
+        {
+            characterObj[0].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+        }
         characterObj[1].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
         ToolBarManager.Instance.toolBarOnOff(0);
     }
 
     public void clickCharacter(int idx)
     {
+        if(idx == 0 && CharacterManager.Instance.makeCurCharacter(0) == null)
+        {
+            return;
+        }
         if (curCharacter != idx) clickCharacterChangeButton();
+        hoverInCharacter(idx);
     }
 
     public void hoverInCharacterChangeButton()
@@ -327,6 +361,7 @@ public class diceChangeManager : MonoBehaviour
             }
             else { remainObj[i].GetComponent<Animator>().Play("Empty"); }
         }
+        remainNumObj.GetComponent<Animator>().Play((fullCost - getRemainCost()).ToString());
         woodObj.GetComponent<SpriteRenderer>().sprite = woodSpriteArr[fullCost - getRemainCost()];
     }
 
@@ -371,10 +406,20 @@ public class diceChangeManager : MonoBehaviour
                 break;
             }
         }
-        characterObj[0].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.makeCurCharacter(0).getAnimator(true);
+        if (CharacterManager.Instance.makeCurCharacter(0) != null)
+        {
+            characterObj[0].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.makeCurCharacter(0).getAnimator(true);
+        }
+        else
+        {
+            characterObj[0].GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/animator_noneCharacter");
+        }
         characterObj[1].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.makeCurCharacter(1).getAnimator(true);
 
         hoverOutCharacterChangeButton();
+        hoverOutSkill();
+        hoverOutWood();
+
         hoverInDiceButton(0);
         drawfObj.GetComponent<Animator>().Play("Idle",-1,0f);
         curCharacter = 0;

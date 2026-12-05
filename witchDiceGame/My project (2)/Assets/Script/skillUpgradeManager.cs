@@ -80,9 +80,6 @@ public class skillUpgradeManager : MonoBehaviour
 
     public void updateAll()
     {
-        Debug.Log(curCharacter);
-        Debug.Log(curSkill);
-
         if (curCharacter == 0)
         {
             characterArrow[0].GetComponent<Animator>().Play("downArrow");
@@ -113,6 +110,7 @@ public class skillUpgradeManager : MonoBehaviour
             skillButton[curSkill].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.0f);
             skillButton[(curSkill + 1) % 2].GetComponent<SpriteRenderer>().material.SetFloat("_Transparency", 0.7f);
         }
+
         curCharacterArr[0] = CharacterManager.Instance.makeCurCharacter(0);
         curCharacterArr[1] = CharacterManager.Instance.makeCurCharacter(1);
 
@@ -162,8 +160,15 @@ public class skillUpgradeManager : MonoBehaviour
             for (int i = 0; i < 4; i++)
             {
                 newDiceButtonArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_0");
-                newDiceArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_" +
-                    new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(curSkill + 2)).getNeedDice(i).ToString());
+                if (curSkill >= 0)
+                {
+                    newDiceArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_" +
+                        new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(curSkill + 2)).getNeedDice(i).ToString());
+                }
+                else
+                {
+                    newDiceArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_0");
+                }
             }
             cancleButton.GetComponent<SpriteRenderer>().sprite = cancleButtonSprite[0];
         }
@@ -227,32 +232,50 @@ public class skillUpgradeManager : MonoBehaviour
 
     public void hoverInCharacter(int idx)
     {
-        ToolBarManager.Instance.setToolBar(curCharacterArr[idx]);
-        characterButton[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
+        if (curCharacterArr[idx] != null) {
+            if (idx == curCharacter)
+            {
+                ToolBarManager.Instance.setToolBarStat(7 + idx);
+            }
+            else
+            {
+                ToolBarManager.Instance.setToolBar(curCharacterArr[idx]);
+            }
+            characterButton[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
+        } 
     }
     public void hoverOutCharacter()
     {
-        ToolBarManager.Instance.toolBarOnOff(0);
-        characterButton[0].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
-        characterButton[1].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+      
+        {
+            ToolBarManager.Instance.toolBarOnOff(0);
+            if (curCharacterArr[0] != null) characterButton[0].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+            if (curCharacterArr[1] != null) characterButton[1].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+        }
     }
     public void clickCharacter(int idx)
     {
-        
+        if (idx == 0 && curCharacterArr[0] == null)
+        {
+            return;
+        }
         jsonDataManager.Instance.setUpgradeSkillCharacter(idx);
 
         curCharacter = idx;
+        hoverInCharacter(idx);
         updateAll();
     }
 
     public void hoverInNewDice(int idx)
     {
-        ToolBarManager.Instance.activeToolBarNeedDice(true);
+        ToolBarManager.Instance.setToolBarStat(14);
+        //ToolBarManager.Instance.activeToolBarNeedDice(true);
         newDiceButtonArr[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
     }
     public void hoverOutNewDice()
     {
-        ToolBarManager.Instance.activeToolBarNeedDice(false);
+        ToolBarManager.Instance.toolBarOnOff(0);
+        //ToolBarManager.Instance.activeToolBarNeedDice(false);
         for(int idx=0;idx<4;idx++) newDiceButtonArr[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
     }
     public void clickNewDice(int idx)
@@ -261,10 +284,12 @@ public class skillUpgradeManager : MonoBehaviour
     }
     public void hoverInRerollButton()
     {
+        ToolBarManager.Instance.setToolBarStat(13);
         rerollButton.GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
     }
     public void hoverOutRerollButton()
     {
+        ToolBarManager.Instance.toolBarOnOff(0);
         rerollButton.GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
     }
     public void clickRerollButton()
@@ -287,16 +312,19 @@ public class skillUpgradeManager : MonoBehaviour
 
     public void hoverInCancleButton()
     {
-        if (jsonDataManager.Instance.getUpgradeSkillDice(0) != -1 &&
-            jsonDataManager.Instance.getUpgradeSkillDice(1) != -1 &&
-            jsonDataManager.Instance.getUpgradeSkillDice(2) != -1 &&
-            jsonDataManager.Instance.getUpgradeSkillDice(3) != -1)
+        if (jsonDataManager.Instance.getUpgradeSkillDiceActive() == 1)
         {
-            cancleButton.GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
+            ToolBarManager.Instance.setToolBarStat(15);
         }
+        else
+        {
+            ToolBarManager.Instance.setToolBarStat(16);
+        }
+        cancleButton.GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
     }
     public void hoverOutCancleButton()
     {
+        ToolBarManager.Instance.toolBarOnOff(0);
         cancleButton.GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
     }
     public void clickCancleButton()
@@ -312,7 +340,13 @@ public class skillUpgradeManager : MonoBehaviour
         {
             jsonDataManager.Instance.setUpgradeSkillDiceActive(1);
         }
+        else
+        {
+            fullUI.showFull(306);
+        }
         updateAll();
+        hoverInCancleButton();
+        
     }
 
     public int randomToDice(int val)
@@ -325,11 +359,38 @@ public class skillUpgradeManager : MonoBehaviour
 
     public void enterSkillUpgrade()
     {
-        curCharacter = jsonDataManager.Instance.getUpgradeSkillCharacter();
-        curSkill = jsonDataManager.Instance.getUpgradeSkillIdx();
+        if (jsonDataManager.Instance.getUpgradeSkillCharacter() == 0 &&
+            jsonDataManager.Instance.getCharacterSelect(0) == 0)
+        {
+            jsonDataManager.Instance.setUpgradeSkillCharacter(1);
+            jsonDataManager.Instance.setUpgradeSkillIdx(-1);
+            curCharacter = 1;
+            curSkill = -1;
+            jsonDataManager.Instance.SavePlayerDataToJson();
+        }
+        else
+        {
+            curCharacter = jsonDataManager.Instance.getUpgradeSkillCharacter();
+            curSkill = jsonDataManager.Instance.getUpgradeSkillIdx();
+        }
+        Debug.Log("curSkill : " + curSkill.ToString());
+        
+        hoverOutSkillButton();
+        hoverOutCharacter();
+        hoverOutNewDice();
+        hoverOutRerollButton();
+        hoverOutCancleButton();
 
         updateAll();
-        characterButton[0].GetComponent<Animator>().runtimeAnimatorController = curCharacterArr[0].getAnimator(true);
+
+        if (curCharacterArr[0] != null) {
+            characterButton[0].GetComponent<Animator>().runtimeAnimatorController = curCharacterArr[0].getAnimator(true);
+        }
+        else
+        {
+            characterButton[0].GetComponent<Animator>().runtimeAnimatorController =
+            Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/animator_noneCharacter");
+        }
         characterButton[1].GetComponent<Animator>().runtimeAnimatorController = curCharacterArr[1].getAnimator(true);
     }
     public void exitSkillUpgrade()

@@ -353,6 +353,9 @@ public class upDownManager : MonoBehaviour
         goldRotateVal =0f;
         jewelRotateVal=0f;
 
+         //townName = {"Map-0", "Tower", "Home", "Library", "Town", "Kiln", "Observatory", "Hill",
+         //                       "Map-1", "Archieve", "???", "???","???", "???", "???", "Hill",};
+        /*
         townName[0] = "???";
         townName[1] = "Tower";
         townName[2] = "Home";
@@ -364,6 +367,7 @@ public class upDownManager : MonoBehaviour
 
         townName[8] = "???";
         townName[9] = "Archive";
+        */
         initSet = false;
 
         clickWasteItemNoButton();
@@ -715,17 +719,19 @@ public class upDownManager : MonoBehaviour
     {
         ToolBarManager.Instance.toolBarOnOff(0);
     }
-
-    private string[] townName = {"???", "Tower", "Home", "Library", "Town", "???", "???", "Hill",
-                                "???", "Archieve", "???", "???","???", "???", "???", "Hill",};
+    [SerializeField]
+    public Sprite[] townSprite = new Sprite[16];
+    private string[] townName = {"Map-0", "Tower", "Home", "Library", "Town", "Kiln", "Observatory", "Hill",
+                                "Map-1", "Archieve", "???", "???","???", "???", "???", "Hill",};
     
     public void hoverInUnderTownButton(int idx)
     {
         underSkillDescActive(false);
-        if (townCondition(idx) ) // chapter1 clear
+        if (townCondition(idx + TownManager.Instance.getAnotherTown() * 8)) // chapter1 clear
         {
-            skillDescUpdate("none", 0, 0, 0, 0, townName[idx], TalkManager.Instance.getDesc(30 + ( TownManager.Instance.getAnotherTown() * 252) + idx));
-            underHoverBar[1].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + townName[idx]);
+            TownManager.Instance.hoverInUIBtn(idx + TownManager.Instance.getAnotherTown() * 8);
+            skillDescUpdate("none", 0, 0, 0, 0, townName[TownManager.Instance.getAnotherTown() * 8 + idx], TalkManager.Instance.getDesc(30 + ( TownManager.Instance.getAnotherTown() * 252) + idx));
+            underHoverBar[1].GetComponent<Image>().sprite = townSprite[TownManager.Instance.getAnotherTown() * 8 + idx];
         }
         else
         {
@@ -734,35 +740,20 @@ public class upDownManager : MonoBehaviour
         }
         underTownOutline[idx].GetComponent<Image>().sprite
                     = Resources.Load<Sprite>("sprite/TestSprite/diceImage/outline1");
-        TownManager.Instance.hoverInUIBtn(idx);
         onOffUI(0, 1);
     }
     public void hoverOutUnderTownButton()
     {
         underSkillDescActive(true);
         for (int i = 0; i < underTownButton.Length; i++) {
-            if (TownManager.Instance.getAnotherTown() == 0)
+            if (townCondition(i + TownManager.Instance.getAnotherTown() * 8))
             {
-                if (townCondition(i))
-                {
-                    underTownButton[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + townName[i]);
-                }
-                else
-                {
-                    underTownButton[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + "lock");
-                }
+                underTownButton[i].GetComponent<Image>().sprite = townSprite[i + TownManager.Instance.getAnotherTown() * 8];
             }
             else
             {
-                if (townCondition(i + 8))
-                {
-                    underTownButton[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + townName[i + 8]);
-                }
-                else
-                {
-                    underTownButton[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + "lock");
-                }
-            }
+                underTownButton[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_lock");
+            }  
             underTownOutline[i].GetComponent<Image>().sprite
                 = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_test_empty");
         }

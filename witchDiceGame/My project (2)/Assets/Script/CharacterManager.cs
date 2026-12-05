@@ -56,10 +56,8 @@ public class CharacterManager : MonoBehaviour
 
         Character temp = null;
         setCharacter_destinyBase(ref temp, jsonDataManager.Instance.getCharacterSelect(idx)); // 0: 동료 1 : 주인공
-        if (idx == 1)
-        {
-            FoodStreetManager.Instance.upgradeInitStat(ref temp); //음식거리만큼 업데이트
-        }
+
+        FoodStreetManager.Instance.upgradeInitStat(idx, ref temp); //음식거리만큼 업데이트
 
         diceChangeManager.Instance.updateDiceChange(idx, ref temp);
         if(idx == jsonDataManager.Instance.getUpgradeSkillCharacter()) //캐릭터 스킬 강화 시도시

@@ -23,9 +23,12 @@ public class HomeManager : MonoBehaviour
 
     [SerializeField]
     public GameObject homeNPC;
+    public GameObject backgroundObj;
+    public Sprite[] backgroundSprite = new Sprite[2];
 
     [SerializeField]
     public Sprite[] homeNPCSprite = new Sprite[6];
+    public Sprite[] homeNPCSprite2 = new Sprite[6];
 
     [SerializeField]
     public GameObject[] chapterDiceObject = new GameObject[6];
@@ -329,6 +332,27 @@ public class HomeManager : MonoBehaviour
             TalkManager.Instance.startTalk(51);
             jsonDataManager.Instance.HomeMeet();
         }
+
+        if(jsonDataManager.Instance.getChapterRead(2, 2) == 2)
+        {
+            GetComponent<SpriteRenderer>().sprite = backgroundSprite[1];
+        }
+        else
+        {
+            GetComponent<SpriteRenderer>().sprite = backgroundSprite[0];
+        }
+
+        if (jsonDataManager.Instance.getChapterRead(4, 2) == 2)
+        {
+            homeNPC.GetComponent<SpriteRenderer>().enabled = false;
+            homeNPC.GetComponent<CapsuleCollider2D>().enabled = false;
+        }
+        else
+        {
+            homeNPC.GetComponent<SpriteRenderer>().enabled = true;
+            homeNPC.GetComponent<CapsuleCollider2D>().enabled = true;
+        }
+
         textBoxTimer = 0.0f;
         
         chapterIdx[0] = 6;

@@ -240,10 +240,11 @@ public class AdventureReadyManager : MonoBehaviour
             {
                 if (jsonDataManager.Instance.getChapterRead(i, 2) == 2) curChapter += 1; //현재 챕터 확인
             }
-            if (jsonDataManager.Instance.getFoodStreetStat(0) +
-                jsonDataManager.Instance.getFoodStreetStat(1) +
-                jsonDataManager.Instance.getFoodStreetStat(2) +
-                jsonDataManager.Instance.getFoodStreetStat(3) < curChapter) return true; // 현재 챕터만큼 마을 스탯을 다 안썼다면
+            if (jsonDataManager.Instance.getFoodStreetStat(0,0) + jsonDataManager.Instance.getFoodStreetStat(1, 0) +
+                jsonDataManager.Instance.getFoodStreetStat(0,1) + jsonDataManager.Instance.getFoodStreetStat(1, 1) +
+                jsonDataManager.Instance.getFoodStreetStat(0,2) + jsonDataManager.Instance.getFoodStreetStat(1, 2) +
+                jsonDataManager.Instance.getFoodStreetStat(0,3) + jsonDataManager.Instance.getFoodStreetStat(1, 3)
+                < curChapter) return true; // 현재 챕터만큼 마을 스탯을 다 안썼다면
         }
         return false;
     }

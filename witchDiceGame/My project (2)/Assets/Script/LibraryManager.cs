@@ -23,7 +23,7 @@ public class LibraryManager : MonoBehaviour
 
     [SerializeField]
     public GameObject[] curCharacter = new GameObject[2];
-
+    public GameObject[] witchObj = new GameObject[2];
     //public Character[] curCharacterInfo = new Character[2];
 
     public int curCharacterBigIdx = 0;
@@ -221,15 +221,25 @@ public class LibraryManager : MonoBehaviour
         {
             if (smokeSound) SoundManager_Sfx.Instance.playSound(72);
             characterSelectSmoke[idx].GetComponent<Animator>().Play("Smoke");
+            if(idx == 1) //witch
+            {
+                witchObj[1].GetComponent<Animator>().Play("Happy", -1, 0f);
+            }
+            else
+            {
+
+            }
+
 
             if (curCharacterIdx == 0 && idx == 0)
             {
                 curCharacterSelectIdx[idx] = curCharacterIdx;
-                jsonDataManager.Instance.setCharacterSelect(idx, curCharacterIdx);
+                jsonDataManager.Instance.setCharacterSelect(idx, 0);// curCharacterIdx);
                 hoverInCurCharacter(idx);
                 curCharacter[idx].GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/libraryDoll/animCon_libraryDoll");
                 //curCharacterInfo[idx] = null;
                 ToolBarManager.Instance.toolBarOnOff(0);
+
                 return;
             }
             else {
@@ -263,6 +273,14 @@ public class LibraryManager : MonoBehaviour
             {
                 if (smokeSound) SoundManager_Sfx.Instance.playSound(72);
                 characterSelectSmoke[idx].GetComponent<Animator>().Play("Smoke");
+                if (idx == 1) //witch
+                {
+                    witchObj[1].GetComponent<Animator>().Play("Happy", -1, 0f);
+                }
+                else
+                {
+
+                }
                 if (idx == 0) //첫번째일 경우,
                 {
                     curCharacterSelectIdx[idx] = 0;
@@ -371,7 +389,13 @@ public class LibraryManager : MonoBehaviour
 
     public void enterLibrary(int idx)
     {
-        
+        if (jsonDataManager.Instance.getChapterRead(4,2) == 2)
+        {
+          witchObj[1].GetComponent<SpriteRenderer>().enabled = false;
+        }
+        else witchObj[1].GetComponent<SpriteRenderer>().enabled = true;
+
+
         CameraManager.Instance.updateInitPosition(new Vector3(-1500f, 0f, CameraManager.Instance.cameraPointZ()));
         //SoundManager_Main.Instance.playSound(1);
         //SoundManager_Main.Instance.stopSound(0);
@@ -407,8 +431,9 @@ public class LibraryManager : MonoBehaviour
     public void exitLibrary() {
         //둘다 선택이 되었을 경우에만 나갈 수 있도록
 
-            TownManager.Instance.backToTownUI();
-            SoundManager_Main.Instance.stopSound(1);
+
+        TownManager.Instance.backToTownUI();
+        SoundManager_Main.Instance.stopSound(1);
             //buyUI[0].SetActive(false);
 
     }

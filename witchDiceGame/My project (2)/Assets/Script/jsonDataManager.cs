@@ -514,8 +514,13 @@ public class jsonDataManager : MonoBehaviour
         playerPlayData.foodStreetMeet = true;
         SavePlayerDataToJson();
     }
-    public int getFoodStreetStat(int idx) { return playerPlayData.getFoodStreetStat(idx); }
-    public void setFoodStreetStat(int idx, int val) { playerPlayData.setFoodStreetStat(idx, val); SavePlayerDataToJson(); }
+    public void kilnMeet() { playerPlayData.setKilnMeet(); SavePlayerDataToJson(); }
+    public void obserMeet() { playerPlayData.setObserMeet();SavePlayerDataToJson(); }
+    public bool getKilnMeet() { return playerPlayData.getKilnMeet(); }
+    public bool getObserMeet() { return playerPlayData.getObserMeet(); }
+
+    public int getFoodStreetStat(int curCharacterIdx, int idx) { return playerPlayData.getFoodStreetStat(curCharacterIdx, idx); }
+    public void setFoodStreetStat(int curCharacterIdx, int idx, int val) { playerPlayData.setFoodStreetStat(curCharacterIdx, idx, val); SavePlayerDataToJson(); }
 
     public KeyCode getClickKey(int opt, int idx)
     {
@@ -626,8 +631,8 @@ public class jsonDataManager : MonoBehaviour
         public bool recordArchiveMeet = false;
 
         public bool foodStreetMeet = false;
-        public int[] foodStreetStat = new int[4]; //음식 거리에서 분배된 스탯값.
-
+        public int[] foodStreetStat0 = new int[4]; //음식 거리에서 분배된 스탯값.
+        public int[] foodStreetStat1 = new int[4]; //
         public bool talkAuto = false;
 
         public int[] itemClickKey = new int[13];
@@ -641,14 +646,21 @@ public class jsonDataManager : MonoBehaviour
         public int witchMeet = 0;
         public int lastMeet = 0;
 
+        public bool kilnMeet = false;
         public int[] changeDiceCost0 = { 0, 0, 0, 0, 0, 0 };
         public int[] changeDiceCost1 = { 0, 0, 0, 0, 0, 0 };
         public int[] initItemIdx = { 0, 0, 0, 0, 0, 0 };
 
+        public bool obserMeet = false;
         public int upgradeSkillCharacter = 0 ;
         public int upgradeSkillIdx = -1;
         public int[] upgradeSkillDice = { -1,-1,-1,-1};
         public int upgradeSkillDiceActive = 0;
+
+        public void setObserMeet() { obserMeet=true; }
+        public bool getObserMeet() { return obserMeet; }
+        public void setKilnMeet() { kilnMeet=true; }
+        public bool getKilnMeet() { return kilnMeet; }
 
         public int getUpgradeSkillCharacter(){ return upgradeSkillCharacter; }
         public int getUpgradeSkillIdx() { return upgradeSkillIdx; }
@@ -711,13 +723,15 @@ public class jsonDataManager : MonoBehaviour
             if (fontSize >= 3) fontSize = 0;
             return fontSize;
         }
-        public int getFoodStreetStat(int idx)
+        public int getFoodStreetStat(int curCharacterIdx, int idx)
         {
-            return foodStreetStat[idx];
+            if (curCharacterIdx == 0) return foodStreetStat0[idx]; 
+            return foodStreetStat1[idx];
         }
-        public void setFoodStreetStat(int idx, int val)
+        public void setFoodStreetStat(int curCharacterIdx, int idx, int val)
         {
-            this.foodStreetStat[idx] = val;
+            if (curCharacterIdx == 0) this.foodStreetStat0[idx] = val;
+            else this.foodStreetStat1[idx] = val;
         }
 
         public void setCharacterSelect(int idx, int val)
@@ -799,8 +813,11 @@ public class jsonDataManager : MonoBehaviour
             }
             characterSelect[0] = 1; characterSelect[1] = 0;
             foodStreetMeet = false;
-            for (int i=0;i<foodStreetStat.Length;i++) foodStreetStat[i] = 0;
-
+            for (int i = 0; i < foodStreetStat0.Length; i++)
+            {
+                foodStreetStat0[i] = 0;
+                foodStreetStat1[i] = 0;
+            }
             fontSize = 2;
             battleShakeOpt = 1;
 
@@ -842,6 +859,9 @@ public class jsonDataManager : MonoBehaviour
             upgradeSkillDice[2] = -1;
             upgradeSkillDice[3] = -1;
             upgradeSkillDiceActive = 0;
+
+            kilnMeet = false;
+            obserMeet = false;
         }
         public PlayerPlayData(PlayerPlayData playerPlayerData)
         {
@@ -891,7 +911,11 @@ public class jsonDataManager : MonoBehaviour
             characterSelect[0] = playerPlayerData.characterSelect[0]; 
             characterSelect[1] = playerPlayerData.characterSelect[1];
             foodStreetMeet = playerPlayerData.foodStreetMeet;
-            for (int i = 0; i < foodStreetStat.Length; i++) foodStreetStat[i] = playerPlayerData.foodStreetStat[i];
+            for (int i = 0; i < foodStreetStat0.Length; i++)
+            {
+                foodStreetStat0[i] = playerPlayerData.foodStreetStat0[i];
+                foodStreetStat1[i] = playerPlayerData.foodStreetStat1[i];
+            }
             fontSize = playerPlayerData.fontSize;
             battleShakeOpt = playerPlayerData.battleShakeOpt;
 
@@ -925,6 +949,9 @@ public class jsonDataManager : MonoBehaviour
             upgradeSkillDice[2] = playerPlayerData.upgradeSkillDice[2];
             upgradeSkillDice[3] = playerPlayerData.upgradeSkillDice[3];
             upgradeSkillDiceActive = playerPlayerData.upgradeSkillDiceActive;
+            
+            kilnMeet = playerPlayerData.kilnMeet;
+            obserMeet = playerPlayerData.obserMeet;
         }
         public bool getTalkIdxOnOff()
         {

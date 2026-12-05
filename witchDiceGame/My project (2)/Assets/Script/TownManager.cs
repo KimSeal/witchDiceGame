@@ -41,7 +41,10 @@ public class TownManager : MonoBehaviour
     public int anotherTown = 0;
 
     public GameObject[] townNewMark = new GameObject[7];
+    public GameObject[] townLockImage = new GameObject[6];
 
+    public Animator upperLandObj;
+    public Animator upperLandAilObj;
     public int getAnotherTown()
     {
         return anotherTown;
@@ -56,7 +59,7 @@ public class TownManager : MonoBehaviour
         if (idx == 1 && !jsonDataManager.Instance.getTowerMeet()) { //tower
             return true;
         }
-        if (idx == 2 &&
+        if (idx == 2 && jsonDataManager.Instance.getChapterRead(0, 0) >=1 &&
             (jsonDataManager.Instance.getChapterRead(0,0) == 1 || jsonDataManager.Instance.getChapterRead(0, 1) == 1 || jsonDataManager.Instance.getChapterRead(0, 2) == 1 ||
             jsonDataManager.Instance.getChapterRead(1, 0) == 1 || jsonDataManager.Instance.getChapterRead(1, 1) == 1 || jsonDataManager.Instance.getChapterRead(1, 2) == 1 ||
             jsonDataManager.Instance.getChapterRead(2, 0) == 1 || jsonDataManager.Instance.getChapterRead(2, 1) == 1 || jsonDataManager.Instance.getChapterRead(2, 2) == 1 ||
@@ -72,18 +75,28 @@ public class TownManager : MonoBehaviour
         }
         
         if(idx == 4 &&
-             (jsonDataManager.Instance.getChapterRead(1, 2) == 2 && !jsonDataManager.Instance.getFoodStreetMeet())){
+             (jsonDataManager.Instance.getChapterRead(1, 2) == 2 && !jsonDataManager.Instance.getFoodStreetMeet())){ //town
+            return true;
+        }
+        if (idx == 5 &&
+            (jsonDataManager.Instance.getChapterRead(2, 2) == 2 && !jsonDataManager.Instance.getKilnMeet()))
+        { //town
+            return true;
+        }
+        if (idx == 6 &&
+            (jsonDataManager.Instance.getChapterRead(4, 2) == 2 && !jsonDataManager.Instance.getObserMeet()))
+        { //town
             return true;
         }
 
-        if (idx == 7)//
+        if (idx == 7 || idx == 8)//
         {
             if(getTownNewMark(1) || getTownNewMark(2) || getTownNewMark(3) || getTownNewMark(4) || getTownNewMark(5) || getTownNewMark(6))
                 return true;
         }
 
         if (idx == 9 &&
-           (jsonDataManager.Instance.getChapterRead(0, 2) == 2 && !jsonDataManager.Instance.getRecordArchiveMeet()))
+           (jsonDataManager.Instance.getChapterRead(0, 1) >= 1 && !jsonDataManager.Instance.getRecordArchiveMeet()))
         { // archieve
             return true;
         }
@@ -180,6 +193,11 @@ public class TownManager : MonoBehaviour
 
         if (i == 5)
         {
+            if (!jsonDataManager.Instance.getKilnMeet())
+            {
+                jsonDataManager.Instance.kilnMeet();
+                //TalkManager.Instance.startTalk(71);
+            }
             curTownIdx = 5;
             diceChangeManager.Instance.enterDiceChange();
             SoundManager_Sfx.Instance.playSound(70);
@@ -187,6 +205,11 @@ public class TownManager : MonoBehaviour
         }
         if(i == 6)
         {
+            if (!jsonDataManager.Instance.getObserMeet())
+            {
+                jsonDataManager.Instance.obserMeet();
+                //TalkManager.Instance.startTalk(71);
+            }
             curTownIdx = 6;
             skillUpgradeManager.Instance.enterSkillUpgrade();
             SoundManager_Sfx.Instance.playSound(70);
@@ -194,6 +217,24 @@ public class TownManager : MonoBehaviour
         }
 
         if (i == 7) {
+            for (int idx=2;idx<7;idx++)
+            {
+                if (upDownManager.Instance.townCondition(idx))
+                {
+                    townLockImage[idx - 2].GetComponent<SpriteRenderer>().enabled = false;
+                }
+                else
+                {
+                    townLockImage[idx - 2].GetComponent<SpriteRenderer>().enabled = true;
+                }
+            }
+            if (jsonDataManager.Instance.getChapterRead(2, 2) == 2) upperLandObj.Play("BrokenHome");
+            else upperLandObj.Play("Default");
+            if (jsonDataManager.Instance.getChapterRead(4, 2) == 2) upperLandAilObj.Play("OnlyAil");
+            else upperLandAilObj.Play("Default");
+
+
+
             for (int newMarkIdx=0;newMarkIdx<townNewMark.Length;newMarkIdx++)
             {
                 if (getTownNewMark(newMarkIdx)) townNewMark[newMarkIdx].GetComponent<Animator>().Play("NewEvent");
@@ -242,16 +283,30 @@ public class TownManager : MonoBehaviour
         }
         if (i == 2)
         {
-            clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_homeNew_on");
+            if (jsonDataManager.Instance.getChapterRead(2, 2) != 2)
+            {
+                clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_homeNew_on");
+            }
+            else
+            {
+                clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_homeNew_on 1");
+            }
         }
         if (i == 3)
         {
             clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_library_on");
         }
-        // if(i == 3) clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_Record Archieve_on");
         if (i == 4)
         {
             clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_town_on");
+        }
+        if (i == 5)
+        {
+            clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_kiln_on");
+        }
+        if (i == 6)
+        {
+            clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_obser_on");
         }
     }
     public void hoverOutUIBtn()
