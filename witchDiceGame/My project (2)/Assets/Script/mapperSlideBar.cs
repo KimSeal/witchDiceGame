@@ -40,10 +40,12 @@ public class mapperSlideBar : MonoBehaviour, IBeginDragHandler, IEndDragHandler,
             if (mouseX > rightX) mouseX = rightX;
             if (mouseX < leftX) mouseX = leftX;
 
-            if (opt == 0) { // mapper swipe
+            if (opt == 0)
+            { // mapper swipe
                 MapperManager.Instance.setEventIdxText(mouseX);
             }
-            if(opt == 1) {
+            else if (opt >= 1 && opt <= 4)
+            {
                 AdventureReadyManager.Instance.setAdventureLevel(opt, mouseX - leftX);
             }
             this.transform.position = new Vector3(mouseX, this.transform.position.y, this.transform.position.z);//eventData.position;//currentPos;

@@ -208,7 +208,7 @@ public class FoodStreetManager : MonoBehaviour
         curCharacterIdx = 1;
         
         //about teru able
-        if (jsonDataManager.Instance.getChapterRead(2, 1) == 0)
+        if (jsonDataManager.Instance.getChapterRead(2, 1) == 0 || jsonDataManager.Instance.getCharacterSelect(0) == 0)
         {
             ailBodyObj[0].GetComponent<Animator>().Play("Empty");
             ailFaceObj[0].GetComponent<Animator>().Play("Empty");
@@ -220,6 +220,9 @@ public class FoodStreetManager : MonoBehaviour
             ailFaceObj[0].GetComponent<Animator>().Play("0");
             ailBodyObj[0].GetComponent<BoxCollider2D>().enabled = true;
         }
+
+
+
         //about grin able
         if(jsonDataManager.Instance.getChapterRead(4,2) == 2)
         {
@@ -253,6 +256,7 @@ public class FoodStreetManager : MonoBehaviour
         updateFoodTowerChange();
 
         hoverOutAil(0);
+        hoverOutAil(1);
         hoverOutFoodTower(0); hoverOutFoodTower(1); hoverOutFoodTower(2); hoverOutFoodTower(3);
         hoverOutSkill();
         hoverOutWoman();
@@ -296,7 +300,10 @@ public class FoodStreetManager : MonoBehaviour
             teruNum += statArr[0, i];
         }
         ailFaceObj[1].GetComponent<Animator>().Play((ailNum).ToString());
-        ailFaceObj[0].GetComponent<Animator>().Play(teruNum.ToString());
+        if (jsonDataManager.Instance.getCharacterSelect(0) != 0)
+        {
+            ailFaceObj[0].GetComponent<Animator>().Play(teruNum.ToString());
+        }
         grinFaceObj.GetComponent<Animator>().Play(ailNum.ToString());
 
 

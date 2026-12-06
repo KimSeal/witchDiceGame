@@ -147,10 +147,12 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private GameObject[] diceUIChain = new GameObject[6]; // obj_ my/enemyChain_ number
     [SerializeField] public GameObject[] enemyChainAnim = new GameObject[4];
 
-    [SerializeField] private GameObject[] myDiceStateUI = new GameObject[4];
-    [SerializeField] private GameObject[] enemyDiceStateUI = new GameObject[4];
+    [SerializeField] public GameObject[] myDiceStateUI = new GameObject[4];
+    [SerializeField] public GameObject[] enemyDiceStateUI = new GameObject[4];
     private Animator[] myDiceStateAnim = new Animator[4];
     private Animator[] enemyDiceStateAnim = new Animator[4];
+
+    
 
     [SerializeField] private GameObject characterUI; // characterUI
     public GameObject diceFullUI;

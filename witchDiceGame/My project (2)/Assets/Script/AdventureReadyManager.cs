@@ -67,6 +67,7 @@ public class AdventureReadyManager : MonoBehaviour
     {
         if (opt != curLevelMode)
         {
+            ToolBarManager.Instance.setToolBarStat(18 + opt);
             levelSelectBoard.GetComponent<SpriteRenderer>().sprite = levelSelectSprite[curLevelMode + 2];
         }
         
@@ -77,6 +78,7 @@ public class AdventureReadyManager : MonoBehaviour
         if (curLevelMode == 1) { levelSelectText[0].color = Color.white; levelSelectText[1].color = Color.black; }
         levelSelectBoard.GetComponent<SpriteRenderer>().sprite = levelSelectSprite[curLevelMode];
         levelSelectArrow.transform.position = new Vector3(-1075f + curLevelMode * 150f, levelSelectArrow.transform.position.y, levelSelectArrow.transform.position.z);
+        ToolBarManager.Instance.toolBarOnOff(0);
     }
     public void clickLevelSelect(int opt)
     {
@@ -91,9 +93,14 @@ public class AdventureReadyManager : MonoBehaviour
         hoverOutLevelSelect();
     }
     public void hoverInActiveLevelSelect() {
+        if (!levelSelectOnOff)
+        {
+            ToolBarManager.Instance.setToolBarStat(17);
+        }
         levelSelectActiveOutline.GetComponent<SpriteRenderer>().sprite = activeButtonSprite[2];
     }
     public void hoverOutActiveLevelSelect() {
+        ToolBarManager.Instance.toolBarOnOff(0);
         levelSelectActiveOutline.GetComponent<SpriteRenderer>().sprite = activeButtonSprite[3];
     }
     public void clickActiveLevelSelect()

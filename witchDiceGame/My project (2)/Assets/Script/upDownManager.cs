@@ -133,6 +133,7 @@ public class upDownManager : MonoBehaviour
     public GameObject[] bigDicePowerButtonEff = new GameObject[8];
     public GameObject[] bigDicePowerButtonEffOrigin = new GameObject[8];
     public GameObject bigDicePowerCancleObj;
+    public GameObject[] bigDicePowerNextNum = new GameObject[8];
 
     [SerializeField]
     public GameObject characterEntity;
@@ -451,7 +452,12 @@ public class upDownManager : MonoBehaviour
             jewelLogo.GetComponent<RectTransform>().rotation = Quaternion.Euler(jewelLogo.transform.rotation.x, jewelLogo.transform.rotation.y, jewelRotateSize * Mathf.Sin(jewelRotateVal));
         }
 
-        
+        for (int i=0;i<4;i++)
+        {
+            bigDicePowerNextNum[i].GetComponent<Image>().sprite = BattleManager.Instance.myDiceStateUI[i].GetComponent<SpriteRenderer>().sprite;
+            bigDicePowerNextNum[i+4].GetComponent<Image>().sprite = BattleManager.Instance.enemyDiceStateUI[i].GetComponent<SpriteRenderer>().sprite;
+        }
+
     }
 
     public void goldJewelActive(bool onOff)

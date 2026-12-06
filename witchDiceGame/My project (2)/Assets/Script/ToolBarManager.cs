@@ -280,9 +280,9 @@ public class ToolBarManager : MonoBehaviour
     //31, 32, 33, 34(level select 효과 관련), 35(게임 오버창의 집 돌아가는 것 관련)
 
     private int[] toolBarStatTitleIdx = { 72, 73, 74, 83, 85, 124, 155 , 290, 290, 293,
-                                        295, 295, 295, 299, 299, 302,304};
+                                        295, 295, 295, 299, 299, 302,304, 308, 271, 272};
     private int[] toolBarStatContentIdx = { 75, 76, 77, 84, 86, 125, 154 , 291, 292, 294,
-                                        296, 297, 298 , 300, 301, 303,305};
+                                        296, 297, 298 , 300, 301, 303,305, 309,310, 311 };
 
     private int[] toolBarTitleIdx = {   100, 102, 104, 106, 108, 110, 112, 114, 117, 119, 121,
                                      156,156,159, 161,163,165,167, 170,172,174, 178,
@@ -411,9 +411,11 @@ public class ToolBarManager : MonoBehaviour
     }
     public void setToolBarDiceInfo()
     {
+        /*
         if(!AdventureManager.Instance.getBattleEventChk()){
             return;
         }
+        */
         toolBarOnOff(1);
         toolBarDiceInfo.SetActive(true);
         toolBarCharacterInfo.SetActive(false);

@@ -53,6 +53,7 @@ public class diceChangeManager : MonoBehaviour
     public GameObject drawfObj;
     public GameObject woodObj;
     public GameObject remainNumObj;
+    public GameObject witchObj;
     public Sprite[] woodSpriteArr = new Sprite[7];
     public GameObject[] remainObj = new GameObject[7];
     public Sprite[] remainNumSprite = new Sprite[10];
@@ -391,6 +392,12 @@ public class diceChangeManager : MonoBehaviour
 
     public void enterDiceChange()
     {
+        if(jsonDataManager.Instance.getChapterRead(4,2) == 2)
+        {
+            witchObj.GetComponent<SpriteRenderer>().enabled = false;
+        }
+        else witchObj.GetComponent<SpriteRenderer>().enabled = true;
+
         for (int i = 0; i < 2; i++)
         {
             for (int j = 0; j < 6; j++) {

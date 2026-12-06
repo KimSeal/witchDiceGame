@@ -221,14 +221,8 @@ public class LibraryManager : MonoBehaviour
         {
             if (smokeSound) SoundManager_Sfx.Instance.playSound(72);
             characterSelectSmoke[idx].GetComponent<Animator>().Play("Smoke");
-            if(idx == 1) //witch
-            {
-                witchObj[1].GetComponent<Animator>().Play("Happy", -1, 0f);
-            }
-            else
-            {
-
-            }
+            witchObj[idx].GetComponent<Animator>().Play("Happy", -1, 0f);
+            
 
 
             if (curCharacterIdx == 0 && idx == 0)
@@ -273,14 +267,8 @@ public class LibraryManager : MonoBehaviour
             {
                 if (smokeSound) SoundManager_Sfx.Instance.playSound(72);
                 characterSelectSmoke[idx].GetComponent<Animator>().Play("Smoke");
-                if (idx == 1) //witch
-                {
-                    witchObj[1].GetComponent<Animator>().Play("Happy", -1, 0f);
-                }
-                else
-                {
+                witchObj[idx].GetComponent<Animator>().Play("Happy", -1, 0f);
 
-                }
                 if (idx == 0) //첫번째일 경우,
                 {
                     curCharacterSelectIdx[idx] = 0;
