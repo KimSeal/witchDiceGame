@@ -1047,7 +1047,8 @@ public class AdventureManager : MonoBehaviour
             }
             if (Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_face") != null){
                 lastCharacter[characterIdx] = CharacterManager.Instance.getCharacter(characterIdx).getDestiny().DestinyIdx;
-                characterObj[characterIdx].GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + CharacterManager.Instance.getName_itemManager(characterIdx) + "/animator_" + CharacterManager.Instance.getName_itemManager(characterIdx));
+                characterObj[characterIdx].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getAnimator(CharacterManager.Instance.getCharacter(characterIdx), true);
+                    //Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + CharacterManager.Instance.getName_itemManager(characterIdx) + "/animator_" + CharacterManager.Instance.getName_itemManager(characterIdx));
                 //diceObject[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_face");
             }
             else {
@@ -2312,10 +2313,15 @@ public class AdventureManager : MonoBehaviour
                     if(jsonDataManager.Instance.getChapterRead(stageDepth,0) == 0) jsonDataManager.Instance.setChapterRead(stageDepth,0);
                     giveUpBtnAble(false);
 
-                    if (stageDepth == 0) TalkManager.Instance.startTalk(33);
-                    else TalkManager.Instance.startTalk(66);
                     
+                    TalkManager.Instance.startTalk(66);
                     yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
+
+                    if (stageDepth == 0)
+                    {
+                        TalkManager.Instance.startTalk(33);
+                        yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
+                    }
                     giveUpBtnAble(true);
                 }
                 if (adventureEventList[stageNum][adventureEventArr[stageIdx]].getEventType() == 99 && !gameOverChk && jsonDataManager.Instance.setChapterDid(stageDepth, 3))
@@ -2325,7 +2331,12 @@ public class AdventureManager : MonoBehaviour
 
                     TalkManager.Instance.startTalk(32);
                     yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
-                    
+                    if (stageDepth == 0) //기록 보관소 해금.
+                    {
+                        TalkManager.Instance.startTalk(147);
+                        yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
+                    }
+
                     giveUpBtnAble(true);
                 }
                 //데모 보스 클리어 확인
@@ -2931,7 +2942,8 @@ public class AdventureManager : MonoBehaviour
             if (Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_face") != null)
             {
                 lastCharacter[characterIdx] = CharacterManager.Instance.getCharacter(characterIdx).getDestiny().getDestinyIdx();
-                characterObj[characterIdx].GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + CharacterManager.Instance.getName_itemManager(characterIdx) + "/animator_" + CharacterManager.Instance.getName_itemManager(characterIdx));
+                characterObj[characterIdx].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getAnimator(CharacterManager.Instance.getCharacter(characterIdx), true);
+                    //Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + CharacterManager.Instance.getName_itemManager(characterIdx) + "/animator_" + CharacterManager.Instance.getName_itemManager(characterIdx));
                 characterShadow[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/spr_character_shadow_0");
                 //diceObject[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_face");
             }

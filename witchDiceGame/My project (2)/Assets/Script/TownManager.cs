@@ -42,6 +42,7 @@ public class TownManager : MonoBehaviour
 
     public GameObject[] townNewMark = new GameObject[7];
     public GameObject[] townLockImage = new GameObject[6];
+    public GameObject[] townNameObj = new GameObject[6];
 
     public Animator upperLandObj;
     public Animator upperLandAilObj;
@@ -196,7 +197,7 @@ public class TownManager : MonoBehaviour
             if (!jsonDataManager.Instance.getKilnMeet())
             {
                 jsonDataManager.Instance.kilnMeet();
-                //TalkManager.Instance.startTalk(71);
+                TalkManager.Instance.startTalk(144);
             }
             curTownIdx = 5;
             diceChangeManager.Instance.enterDiceChange();
@@ -208,7 +209,7 @@ public class TownManager : MonoBehaviour
             if (!jsonDataManager.Instance.getObserMeet())
             {
                 jsonDataManager.Instance.obserMeet();
-                //TalkManager.Instance.startTalk(71);
+                TalkManager.Instance.startTalk(145);
             }
             curTownIdx = 6;
             skillUpgradeManager.Instance.enterSkillUpgrade();
@@ -221,11 +222,15 @@ public class TownManager : MonoBehaviour
             {
                 if (upDownManager.Instance.townCondition(idx))
                 {
+                    
                     townLockImage[idx - 2].GetComponent<SpriteRenderer>().enabled = false;
+                    townNameObj[idx - 1].SetActive(true);
                 }
                 else
                 {
                     townLockImage[idx - 2].GetComponent<SpriteRenderer>().enabled = true;
+                    townNameObj[idx - 1].SetActive(false);
+
                 }
             }
             if (jsonDataManager.Instance.getChapterRead(2, 2) == 2) upperLandObj.Play("BrokenHome");

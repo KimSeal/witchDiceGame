@@ -359,21 +359,27 @@ public class skillUpgradeManager : MonoBehaviour
 
     public void enterSkillUpgrade()
     {
-        if (jsonDataManager.Instance.getUpgradeSkillCharacter() == 0 &&
-            jsonDataManager.Instance.getCharacterSelect(0) == 0)
+        if ((jsonDataManager.Instance.getUpgradeSkillCharacter() == 0 &&
+            jsonDataManager.Instance.getCharacterSelect(0) == 0) || 
+            jsonDataManager.Instance.getChapterRead(4, 1) == 0)
         {
             jsonDataManager.Instance.setUpgradeSkillCharacter(1);
             jsonDataManager.Instance.setUpgradeSkillIdx(-1);
             curCharacter = 1;
             curSkill = -1;
+
+            characterButton[0].GetComponent<BoxCollider2D>().enabled = false;
+            characterButton[0].GetComponent<SpriteRenderer>().enabled = false;
+
             jsonDataManager.Instance.SavePlayerDataToJson();
         }
         else
         {
             curCharacter = jsonDataManager.Instance.getUpgradeSkillCharacter();
             curSkill = jsonDataManager.Instance.getUpgradeSkillIdx();
+            characterButton[0].GetComponent<BoxCollider2D>().enabled = true;
+            characterButton[0].GetComponent<SpriteRenderer>().enabled = true;
         }
-        Debug.Log("curSkill : " + curSkill.ToString());
         
         hoverOutSkillButton();
         hoverOutCharacter();

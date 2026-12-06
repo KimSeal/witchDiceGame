@@ -42,6 +42,7 @@ public class CharacterManager : MonoBehaviour
     [SerializeField]
     public RuntimeAnimatorController[] pixelMyAnimator = new RuntimeAnimatorController[100];
     public RuntimeAnimatorController[] pixelEnemyAnimator = new RuntimeAnimatorController[100];
+    public RuntimeAnimatorController[] pixelSkinMyAnimator = new RuntimeAnimatorController[100];
     public RuntimeAnimatorController[] flutterOriginAnimator = new RuntimeAnimatorController[5];
     public RuntimeAnimatorController[] graceOriginAnimator = new RuntimeAnimatorController[5];
     public RuntimeAnimatorController[] ailOriginAnimator = new RuntimeAnimatorController[5];
@@ -88,6 +89,11 @@ public class CharacterManager : MonoBehaviour
         {
             return pixelEnemyAnimator[destinyIdx - 10001];
         }
+        if(destinyIdx == 1)
+        {
+            return pixelSkinMyAnimator[0]; 
+        }
+
         //my case
         return pixelMyAnimator[destinyIdx];
     }
@@ -593,6 +599,7 @@ public class CharacterManager : MonoBehaviour
         //character가 존재 X면 빈 애니메이터 내보내기
         if(character == null) return Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/animator_noneCharacter");
         //아니라면 해당 캐릭터 기반 애니메이터 반환
+
         return character.getAnimator(deadOk);
     }
 

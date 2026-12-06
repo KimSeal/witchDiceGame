@@ -177,7 +177,6 @@ public class LibraryManager : MonoBehaviour
                 jsonDataManager.Instance.setDiceChangeCost(idx, i, 0);
             }
             jsonDataManager.Instance.SavePlayerDataToJson();
-            Debug.Log("init Dice Cost");
         }
         else { 
             idx -= 10; 
@@ -188,7 +187,8 @@ public class LibraryManager : MonoBehaviour
         {
            
             Destiny destinyTemp = CharacterManager.Instance.getDestiny(0);
-            curCharacter[idx].GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + destinyTemp.getName() + "/animator_" + destinyTemp.getName());
+            curCharacter[idx].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getPixelAnimator(0);
+            //Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + destinyTemp.getName() + "/animator_" + destinyTemp.getName());
             curCharacterSelectIdx[idx] = curCharacterIdx;
 
             jsonDataManager.Instance.setCharacterSelect(idx, 0);
@@ -220,7 +220,7 @@ public class LibraryManager : MonoBehaviour
         if (curCharacterIdx != curCharacterSelectIdx[idx])
         {
             if (smokeSound) SoundManager_Sfx.Instance.playSound(72);
-            characterSelectSmoke[idx].GetComponent<Animator>().Play("Smoke");
+            characterSelectSmoke[idx].GetComponent<Animator>().Play("Smoke", -1, 0f);
             witchObj[idx].GetComponent<Animator>().Play("Happy", -1, 0f);
             
 
@@ -230,7 +230,9 @@ public class LibraryManager : MonoBehaviour
                 curCharacterSelectIdx[idx] = curCharacterIdx;
                 jsonDataManager.Instance.setCharacterSelect(idx, 0);// curCharacterIdx);
                 hoverInCurCharacter(idx);
-                curCharacter[idx].GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/libraryDoll/animCon_libraryDoll");
+                curCharacter[idx].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getPixelAnimator(1);
+                curCharacter[idx].GetComponent<Animator>().Play("Dead_0");
+
                 //curCharacterInfo[idx] = null;
                 ToolBarManager.Instance.toolBarOnOff(0);
 
@@ -239,7 +241,8 @@ public class LibraryManager : MonoBehaviour
             else {
                 //해당 운명으로 변경.
                 Destiny destinyTemp = CharacterManager.Instance.getDestiny(curCharacterIdx);
-                curCharacter[idx].GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + destinyTemp.getName() + "/animator_" + destinyTemp.getName());
+                curCharacter[idx].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getPixelAnimator(curCharacterIdx);//Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + destinyTemp.getName() + "/animator_" + destinyTemp.getName());
+                curCharacter[idx].GetComponent<Animator>().Play("Idle");
                 curCharacterSelectIdx[idx] = curCharacterIdx;
 
                 jsonDataManager.Instance.setCharacterSelect(idx, curCharacterIdx);
@@ -266,7 +269,7 @@ public class LibraryManager : MonoBehaviour
             else
             {
                 if (smokeSound) SoundManager_Sfx.Instance.playSound(72);
-                characterSelectSmoke[idx].GetComponent<Animator>().Play("Smoke");
+                characterSelectSmoke[idx].GetComponent<Animator>().Play("Smoke", -1, 0f);
                 witchObj[idx].GetComponent<Animator>().Play("Happy", -1, 0f);
 
                 if (idx == 0) //첫번째일 경우,
@@ -274,7 +277,8 @@ public class LibraryManager : MonoBehaviour
                     curCharacterSelectIdx[idx] = 0;
                     jsonDataManager.Instance.setCharacterSelect(idx, 0);
                     hoverInCurCharacter(idx);
-                    curCharacter[idx].GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/libraryDoll/animCon_libraryDoll");
+                    curCharacter[idx].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getPixelAnimator(1);//Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/libraryDoll/animCon_libraryDoll");
+                    curCharacter[idx].GetComponent<Animator>().Play("Dead_0");
                     ToolBarManager.Instance.toolBarOnOff(0);
                     //curCharacterInfo[idx] = null;
                     return;
@@ -282,7 +286,8 @@ public class LibraryManager : MonoBehaviour
                 else
                 {
                     Destiny destinyTemp = CharacterManager.Instance.getDestiny(0);
-                    curCharacter[idx].GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + destinyTemp.getName() + "/animator_" + destinyTemp.getName());
+                    curCharacter[idx].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getPixelAnimator(0);// Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + destinyTemp.getName() + "/animator_" + destinyTemp.getName());
+                    curCharacter[idx].GetComponent<Animator>().Play("Idle");
                     curCharacterSelectIdx[idx] = 0;
 
                     jsonDataManager.Instance.setCharacterSelect(idx, 0);

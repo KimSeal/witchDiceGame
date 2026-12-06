@@ -407,19 +407,21 @@ public class diceChangeManager : MonoBehaviour
         fullCost = 0;
         for (int i = 5; i >= 0; i--)
         {
-            if (jsonDataManager.Instance.getChapterRead(0, 2) == 2)
+            if (jsonDataManager.Instance.getChapterRead(i, 2) == 2)
             {
                 fullCost = i + 1;
                 break;
             }
         }
-        if (CharacterManager.Instance.makeCurCharacter(0) != null)
+        if (CharacterManager.Instance.makeCurCharacter(0) != null && jsonDataManager.Instance.getChapterRead(3, 1) > 0)
         {
             characterObj[0].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.makeCurCharacter(0).getAnimator(true);
+            characterObj[0].GetComponent<BoxCollider2D>().enabled = true;
         }
         else
         {
             characterObj[0].GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/animator_noneCharacter");
+            characterObj[0].GetComponent<BoxCollider2D>().enabled = false;
         }
         characterObj[1].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.makeCurCharacter(1).getAnimator(true);
 

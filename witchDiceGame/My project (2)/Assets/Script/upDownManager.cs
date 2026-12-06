@@ -727,8 +727,8 @@ public class upDownManager : MonoBehaviour
     }
     [SerializeField]
     public Sprite[] townSprite = new Sprite[16];
-    private string[] townName = {"Map-0", "Tower", "Home", "Library", "Town", "Kiln", "Observatory", "Hill",
-                                "Map-1", "Archieve", "???", "???","???", "???", "???", "Hill",};
+    private string[] townName = {"Move To Desk", "Tower", "Home", "Library", "Town", "Kiln", "Observatory", "Hill",
+                                "Move To Map", "Archive", "???", "???","???", "???", "???", "Desk",};
     
     public void hoverInUnderTownButton(int idx)
     {
