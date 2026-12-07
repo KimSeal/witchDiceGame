@@ -379,13 +379,13 @@ public class diceChangeManager : MonoBehaviour
     {
         for (int i = 0; i < 6; i++)
         {
-            if (((getDiceInitNum(idx, i) + useCost[idx, i] + 6) % 6) == 0)
+            if (((getDiceInitNum(idx, i) + jsonDataManager.Instance.getDiceChangeCost(idx, i) + 6) % 6) == 0)
             {
                 characterTemp.changeDiceNum(i, 6);
             }
             else
             {
-                characterTemp.changeDiceNum(i, ((getDiceInitNum(idx, i) + useCost[idx, i] + 6) % 6));
+                characterTemp.changeDiceNum(i, ((getDiceInitNum(idx, i) + jsonDataManager.Instance.getDiceChangeCost(idx, i) + 6) % 6));
             }
         }
     }

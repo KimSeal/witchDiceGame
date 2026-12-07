@@ -63,16 +63,17 @@ public class skillUpgradeManager : MonoBehaviour
         
     }
 
-    public void updateCharacter(ref Character characterTemp) //curCharacter update
+    public void updateCharacter(int idx, ref Character characterTemp) //curCharacter update
     {
-        if (jsonDataManager.Instance.getUpgradeSkillIdx() >= 0)
+        if (jsonDataManager.Instance.getUpgradeSkillIdx(idx) >= 0)
         {
-            characterTemp.setSkillIdx(jsonDataManager.Instance.getUpgradeSkillIdx(), 2 + jsonDataManager.Instance.getUpgradeSkillIdx());
-            characterTemp.upgradeSkill(2 + jsonDataManager.Instance.getUpgradeSkillIdx());
-            if (jsonDataManager.Instance.getUpgradeSkillDiceActive() == 1)
+            characterTemp.setSkillIdx(jsonDataManager.Instance.getUpgradeSkillIdx(idx), 2 + jsonDataManager.Instance.getUpgradeSkillIdx(idx));
+            characterTemp.upgradeSkill(2 + jsonDataManager.Instance.getUpgradeSkillIdx(idx));
+            if (jsonDataManager.Instance.getUpgradeSkillDiceActive(idx) == 1)
             {
-                characterTemp.skillDiceUpgrade(jsonDataManager.Instance.getUpgradeSkillIdx(),
-                    jsonDataManager.Instance.getUpgradeSkillDice(0), jsonDataManager.Instance.getUpgradeSkillDice(1), jsonDataManager.Instance.getUpgradeSkillDice(2), jsonDataManager.Instance.getUpgradeSkillDice(3));
+                characterTemp.skillDiceUpgrade(jsonDataManager.Instance.getUpgradeSkillIdx(idx),
+                    jsonDataManager.Instance.getUpgradeSkillDice(idx, 0), jsonDataManager.Instance.getUpgradeSkillDice(idx, 1), 
+                    jsonDataManager.Instance.getUpgradeSkillDice(idx, 2), jsonDataManager.Instance.getUpgradeSkillDice(idx, 3));
             }
 
         }
@@ -128,25 +129,25 @@ public class skillUpgradeManager : MonoBehaviour
         {
             curSelectSkillObj.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_none");
         }
-        if (jsonDataManager.Instance.getUpgradeSkillDiceActive() == 1)
+        if (jsonDataManager.Instance.getUpgradeSkillDiceActive(curCharacter) == 1)
         {
             for (int i = 0; i < 4; i++)
             {
-                if (jsonDataManager.Instance.getUpgradeSkillDice(i) <= 0)
+                if (jsonDataManager.Instance.getUpgradeSkillDice(curCharacter, i) <= 0)
                 {
                     newDiceButtonArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_0");
                 }
                 else
                 {
                     newDiceButtonArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_" +
-                          jsonDataManager.Instance.getUpgradeSkillDice(i).ToString());
+                          jsonDataManager.Instance.getUpgradeSkillDice(curCharacter, i).ToString());
                 }
                 newDiceArr[i].GetComponent<SpriteRenderer>().sprite = newDiceButtonArr[i].GetComponent<SpriteRenderer>().sprite;
             }
-            if (jsonDataManager.Instance.getUpgradeSkillDice(0) != -1 &&
-            jsonDataManager.Instance.getUpgradeSkillDice(1) != -1 &&
-            jsonDataManager.Instance.getUpgradeSkillDice(2) != -1 &&
-            jsonDataManager.Instance.getUpgradeSkillDice(3) != -1)
+            if (jsonDataManager.Instance.getUpgradeSkillDice(curCharacter, 0) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(curCharacter, 1) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(curCharacter, 2) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(curCharacter, 3) != -1)
             {
                 cancleButton.GetComponent<SpriteRenderer>().sprite = cancleButtonSprite[1];
             }
@@ -216,15 +217,15 @@ public class skillUpgradeManager : MonoBehaviour
     public void clickSkillButton(int idx)
     {
         
-        if (jsonDataManager.Instance.getUpgradeSkillIdx() == idx)
+        if (jsonDataManager.Instance.getUpgradeSkillIdx(curCharacter) == idx)
         {
-            jsonDataManager.Instance.setUpgradeSkillIdx(-1);
+            jsonDataManager.Instance.setUpgradeSkillIdx(curCharacter, -1);
             curSkill = -1;
         }
         else
         {
            
-            jsonDataManager.Instance.setUpgradeSkillIdx(idx);
+            jsonDataManager.Instance.setUpgradeSkillIdx(curCharacter, idx);
             curSkill = idx;
         }
         updateAll();
@@ -259,9 +260,8 @@ public class skillUpgradeManager : MonoBehaviour
         {
             return;
         }
-        jsonDataManager.Instance.setUpgradeSkillCharacter(idx);
-
         curCharacter = idx;
+        curSkill = jsonDataManager.Instance.getUpgradeSkillIdx(curCharacter);
         hoverInCharacter(idx);
         updateAll();
     }
@@ -299,20 +299,20 @@ public class skillUpgradeManager : MonoBehaviour
         {
             if (i < diceNum)
             {
-                jsonDataManager.Instance.setUpgradeSkillDice(i, randomToDice(Random.Range(1, 18)));
+                jsonDataManager.Instance.setUpgradeSkillDice(curCharacter, i, randomToDice(Random.Range(1, 18)));
             }
             else
             {
-                jsonDataManager.Instance.setUpgradeSkillDice(i, 0);
+                jsonDataManager.Instance.setUpgradeSkillDice(curCharacter, i, 0);
             }
         }
-        jsonDataManager.Instance.setUpgradeSkillDiceActive(1);
+        jsonDataManager.Instance.setUpgradeSkillDiceActive(curCharacter, 1);
         updateAll();
     }
 
     public void hoverInCancleButton()
     {
-        if (jsonDataManager.Instance.getUpgradeSkillDiceActive() == 1)
+        if (jsonDataManager.Instance.getUpgradeSkillDiceActive(curCharacter) == 1)
         {
             ToolBarManager.Instance.setToolBarStat(15);
         }
@@ -329,16 +329,16 @@ public class skillUpgradeManager : MonoBehaviour
     }
     public void clickCancleButton()
     {
-        if (jsonDataManager.Instance.getUpgradeSkillDiceActive() == 1)
+        if (jsonDataManager.Instance.getUpgradeSkillDiceActive(curCharacter) == 1)
         {
-            jsonDataManager.Instance.setUpgradeSkillDiceActive(0);
+            jsonDataManager.Instance.setUpgradeSkillDiceActive(curCharacter, 0);
         }
-        else if(jsonDataManager.Instance.getUpgradeSkillDice(0) != -1 &&
-            jsonDataManager.Instance.getUpgradeSkillDice(1) != -1 &&
-            jsonDataManager.Instance.getUpgradeSkillDice(2) != -1 &&
-            jsonDataManager.Instance.getUpgradeSkillDice(3) != -1 )
+        else if(jsonDataManager.Instance.getUpgradeSkillDice(curCharacter,  0) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(curCharacter, 1) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(curCharacter, 2) != -1 &&
+            jsonDataManager.Instance.getUpgradeSkillDice(curCharacter, 3) != -1 )
         {
-            jsonDataManager.Instance.setUpgradeSkillDiceActive(1);
+            jsonDataManager.Instance.setUpgradeSkillDiceActive(curCharacter, 1);
         }
         else
         {
@@ -359,15 +359,11 @@ public class skillUpgradeManager : MonoBehaviour
 
     public void enterSkillUpgrade()
     {
-        if ((jsonDataManager.Instance.getUpgradeSkillCharacter() == 0 &&
-            jsonDataManager.Instance.getCharacterSelect(0) == 0) || 
+        curCharacter = 1;
+        curSkill = jsonDataManager.Instance.getUpgradeSkillIdx(curCharacter);
+        if (jsonDataManager.Instance.getCharacterSelect(0) == 0 || 
             jsonDataManager.Instance.getChapterRead(4, 1) == 0)
-        {
-            jsonDataManager.Instance.setUpgradeSkillCharacter(1);
-            jsonDataManager.Instance.setUpgradeSkillIdx(-1);
-            curCharacter = 1;
-            curSkill = -1;
-
+        {            
             characterButton[0].GetComponent<BoxCollider2D>().enabled = false;
             characterButton[0].GetComponent<SpriteRenderer>().enabled = false;
 
@@ -375,8 +371,7 @@ public class skillUpgradeManager : MonoBehaviour
         }
         else
         {
-            curCharacter = jsonDataManager.Instance.getUpgradeSkillCharacter();
-            curSkill = jsonDataManager.Instance.getUpgradeSkillIdx();
+            curSkill = jsonDataManager.Instance.getUpgradeSkillIdx(curCharacter);
             characterButton[0].GetComponent<BoxCollider2D>().enabled = true;
             characterButton[0].GetComponent<SpriteRenderer>().enabled = true;
         }

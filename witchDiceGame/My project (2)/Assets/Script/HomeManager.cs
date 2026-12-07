@@ -48,7 +48,7 @@ public class HomeManager : MonoBehaviour
     private int[,] chapterTalkBefore = {  { 23, 26, 29 }, { 55, 58, 61 }, { 76,79,82 }, { 90, 93, 96 }, { 103, 107, 0 }, { 117, 120, 123 } };
     private int[,] chapterTalk =  { { 24,27, 30 }, { 56, 59, 62 },  { 77, 80, 83 }, { 91, 94, 97 }, { 104, 108, 110 }, { 118, 121, 124 } };
     private int[,] chapterTalkAfter = {{ 25, 28, 31 }, { 57,60,63}, { 78, 81, 84 }, { 92, 95, 98 }, { 105, 109, 111 }, { 119, 122, 125 } };
-    private int[] chapterClear = { 19, 70, 86, 70, 79, 19};
+    private int[] chapterClear = { 19, 70, 149, 150, 151, 0};
     private int[] chapterStartIdx = { 54, 72, 87, 99, 112, 126 };
     private int homeSoundIdx = 19;
     private float textBoxTimer = 0f;

@@ -218,7 +218,10 @@ public class CSVReader
                 //Debug.Log(fieldInfo.FieldType);
                 //Debug.Log(values[j]);
                 TypeConverter typeConverter = TypeDescriptor.GetConverter(fieldInfo.FieldType);
-                fieldInfo.SetValue(entry, typeConverter.ConvertFrom(values[j]));
+                try {
+                    fieldInfo.SetValue(entry, typeConverter.ConvertFrom(values[j]));
+                }
+                catch { Debug.Log(header[j]); Debug.Log(values[j]); }
             }
             //Debug.Log(i + " : " + entry);
             list.Add(entry);

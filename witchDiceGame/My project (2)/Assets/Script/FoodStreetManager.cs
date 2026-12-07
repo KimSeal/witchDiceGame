@@ -27,6 +27,8 @@ public class FoodStreetManager : MonoBehaviour
     private Vector3 grinPosition;
     [SerializeField] public GameObject womanFaceObj;
 
+    [SerializeField] public GameObject odiObj;
+
     [SerializeField] public GameObject[] skillObj = new GameObject[2];
     [SerializeField] public GameObject[] skillOutline = new GameObject[2];
 
@@ -204,6 +206,14 @@ public class FoodStreetManager : MonoBehaviour
     }
     public void enterFoodStreet()
     {
+        if (jsonDataManager.Instance.getChapterRead(3, 2) == 2)
+        {
+            odiObj.GetComponent<foodStreetOdiMove>().setOdiActive(false);
+        }
+        else
+        {
+            odiObj.GetComponent<foodStreetOdiMove>().setOdiActive(true);
+        }
 
         curCharacterIdx = 1;
         
@@ -263,6 +273,7 @@ public class FoodStreetManager : MonoBehaviour
     }
     public void exitFoodStreet()
     {
+        odiObj.GetComponent<foodStreetOdiMove>().setOdiActive(false);
         for (int i = 0; i < 4; i++)
         {
             statArr[0,i] = jsonDataManager.Instance.getFoodStreetStat(0,i);

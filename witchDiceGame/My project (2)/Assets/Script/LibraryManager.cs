@@ -170,13 +170,10 @@ public class LibraryManager : MonoBehaviour
     private bool smokeSound = false;
     public void clickCurCharacter(int idx) {
 
+        bool clickCheck = false;
         if (idx < 10) //click으로 올 경우
         {
-            for (int i = 0; i < 6; i++)
-            {
-                jsonDataManager.Instance.setDiceChangeCost(idx, i, 0);
-            }
-            jsonDataManager.Instance.SavePlayerDataToJson();
+            clickCheck = true;
         }
         else { 
             idx -= 10; 
@@ -219,11 +216,25 @@ public class LibraryManager : MonoBehaviour
 
         if (curCharacterIdx != curCharacterSelectIdx[idx])
         {
+            if ( curCharacterIdx != 0 &&  curCharacterIdx == curCharacterSelectIdx[(idx+1)%2])
+            {
+                fullUI.showFull(312);
+                return;
+            }
+
+
             if (smokeSound) SoundManager_Sfx.Instance.playSound(72);
             characterSelectSmoke[idx].GetComponent<Animator>().Play("Smoke", -1, 0f);
             witchObj[idx].GetComponent<Animator>().Play("Happy", -1, 0f);
-            
 
+            if (clickCheck)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    jsonDataManager.Instance.setDiceChangeCost(idx, i, 0);
+                }
+                jsonDataManager.Instance.SavePlayerDataToJson();
+            }
 
             if (curCharacterIdx == 0 && idx == 0)
             {
@@ -271,7 +282,14 @@ public class LibraryManager : MonoBehaviour
                 if (smokeSound) SoundManager_Sfx.Instance.playSound(72);
                 characterSelectSmoke[idx].GetComponent<Animator>().Play("Smoke", -1, 0f);
                 witchObj[idx].GetComponent<Animator>().Play("Happy", -1, 0f);
-
+                if (clickCheck)
+                {
+                    for (int i = 0; i < 6; i++)
+                    {
+                        jsonDataManager.Instance.setDiceChangeCost(idx, i, 0);
+                    }
+                    jsonDataManager.Instance.SavePlayerDataToJson();
+                }
                 if (idx == 0) //첫번째일 경우,
                 {
                     curCharacterSelectIdx[idx] = 0;

@@ -61,10 +61,9 @@ public class CharacterManager : MonoBehaviour
         FoodStreetManager.Instance.upgradeInitStat(idx, ref temp); //음식거리만큼 업데이트
 
         diceChangeManager.Instance.updateDiceChange(idx, ref temp);
-        if(idx == jsonDataManager.Instance.getUpgradeSkillCharacter()) //캐릭터 스킬 강화 시도시
-        {
-            skillUpgradeManager.Instance.updateCharacter(ref temp);
-        }
+
+        skillUpgradeManager.Instance.updateCharacter(idx, ref temp);
+
 
         return temp;
     }

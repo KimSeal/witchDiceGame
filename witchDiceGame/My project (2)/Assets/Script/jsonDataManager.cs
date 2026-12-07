@@ -586,14 +586,12 @@ public class jsonDataManager : MonoBehaviour
         SavePlayerDataToJson();
     }
 
-    public int getUpgradeSkillCharacter() { return playerPlayData.getUpgradeSkillCharacter(); }
-    public int getUpgradeSkillIdx() { return playerPlayData.getUpgradeSkillIdx(); }
-    public int getUpgradeSkillDice(int idx) { return playerPlayData.getUpgradeSkillDice(idx); }
-    public int getUpgradeSkillDiceActive() { return playerPlayData.getUpgradeSkillDiceActive(); }
-    public void setUpgradeSkillCharacter(int val) { playerPlayData.setUpgradeSkillCharacter(val); SavePlayerDataToJson(); }
-    public void setUpgradeSkillIdx(int val) { playerPlayData.setUpgradeSkillIdx(val); SavePlayerDataToJson(); }
-    public void setUpgradeSkillDice(int idx, int val) { playerPlayData.setUpgradeSkillDice(idx, val); SavePlayerDataToJson(); }
-    public void setUpgradeSkillDiceActive(int val) { playerPlayData.setUpgradeSkillDiceActive(val); SavePlayerDataToJson(); }
+    public int getUpgradeSkillIdx(int characterIdx) { return playerPlayData.getUpgradeSkillIdx(characterIdx); }
+    public int getUpgradeSkillDice(int characterIdx, int idx) { return playerPlayData.getUpgradeSkillDice(characterIdx, idx); }
+    public int getUpgradeSkillDiceActive(int characterIdx) { return playerPlayData.getUpgradeSkillDiceActive(characterIdx); }
+    public void setUpgradeSkillIdx(int characterIdx, int val) { playerPlayData.setUpgradeSkillIdx(characterIdx, val); SavePlayerDataToJson(); }
+    public void setUpgradeSkillDice(int characterIdx, int idx, int val) { playerPlayData.setUpgradeSkillDice(characterIdx, idx, val); SavePlayerDataToJson(); }
+    public void setUpgradeSkillDiceActive(int characterIdx, int val) { playerPlayData.setUpgradeSkillDiceActive(characterIdx, val); SavePlayerDataToJson(); }
     public class PlayerPlayData
     {
         public int language;
@@ -652,25 +650,34 @@ public class jsonDataManager : MonoBehaviour
         public int[] initItemIdx = { 0, 0, 0, 0, 0, 0 };
 
         public bool obserMeet = false;
-        public int upgradeSkillCharacter = 0 ;
-        public int upgradeSkillIdx = -1;
+        public int[] upgradeSkillIdx = { -1, -1 };
         public int[] upgradeSkillDice = { -1,-1,-1,-1};
-        public int upgradeSkillDiceActive = 0;
+        public int[] upgradeSkillDice2 = { -1, -1, -1, -1 };
+        public int[] upgradeSkillDiceActive = { 0, 0};
 
         public void setObserMeet() { obserMeet=true; }
         public bool getObserMeet() { return obserMeet; }
         public void setKilnMeet() { kilnMeet=true; }
         public bool getKilnMeet() { return kilnMeet; }
 
-        public int getUpgradeSkillCharacter(){ return upgradeSkillCharacter; }
-        public int getUpgradeSkillIdx() { return upgradeSkillIdx; }
-        public int getUpgradeSkillDice(int idx) { return upgradeSkillDice[idx]; }
-        public int getUpgradeSkillDiceActive() { return upgradeSkillDiceActive; }
-        public void setUpgradeSkillCharacter(int val) { upgradeSkillCharacter = val; }
-        public void setUpgradeSkillIdx(int val) { upgradeSkillIdx = val; }
-        public void setUpgradeSkillDice(int idx, int val) { upgradeSkillDice[idx] = val; }
+        public int getUpgradeSkillIdx(int idx) { return upgradeSkillIdx[idx]; }
+        public int getUpgradeSkillDice(int characterIdx, int idx) { 
+            if(characterIdx == 0) return upgradeSkillDice[idx];
+            return upgradeSkillDice2[idx];
+        }
+        public int getUpgradeSkillDiceActive(int characterIdx) { 
+            return upgradeSkillDiceActive[characterIdx]; 
+        }
 
-        public void setUpgradeSkillDiceActive(int val) { upgradeSkillDiceActive = val; }
+        public void setUpgradeSkillIdx(int characterIdx, int val) { upgradeSkillIdx[characterIdx] = val; }
+        public void setUpgradeSkillDice(int characterIdx, int idx, int val) { 
+            if(characterIdx == 0) upgradeSkillDice[idx] = val; 
+            else upgradeSkillDice2[idx] = val;
+        }
+
+        public void setUpgradeSkillDiceActive(int characterIdx, int val) { 
+            upgradeSkillDiceActive[characterIdx] = val; 
+        }
         public int getChangeDiceCost(int characterIdx, int diceIdx)
         {
             if (characterIdx == 0) return changeDiceCost0[diceIdx];
@@ -852,14 +859,19 @@ public class jsonDataManager : MonoBehaviour
             }
 
 
-            upgradeSkillCharacter = 0;
-            upgradeSkillIdx = -1;
+            upgradeSkillIdx[0] = -1;
+            upgradeSkillIdx[1] = -1;
+
             upgradeSkillDice[0] = -1;
             upgradeSkillDice[1] = -1;
             upgradeSkillDice[2] = -1;
             upgradeSkillDice[3] = -1;
-            upgradeSkillDiceActive = 0;
-
+            upgradeSkillDice2[0] = -1;
+            upgradeSkillDice2[1] = -1;
+            upgradeSkillDice2[2] = -1;
+            upgradeSkillDice2[3] = -1;
+            upgradeSkillDiceActive[0] = 0;
+            upgradeSkillDiceActive[1] = 0;
             kilnMeet = false;
             obserMeet = false;
         }
@@ -942,14 +954,19 @@ public class jsonDataManager : MonoBehaviour
                 changeDiceCost1[i] = playerPlayerData.changeDiceCost1[i];
                 initItemIdx[i] = playerPlayerData.initItemIdx[i];
             }
-            upgradeSkillCharacter = playerPlayerData.upgradeSkillCharacter;
-            upgradeSkillIdx = playerPlayerData.upgradeSkillIdx;
+            upgradeSkillIdx[0] = playerPlayerData.upgradeSkillIdx[0];
+            upgradeSkillIdx[1] = playerPlayerData.upgradeSkillIdx[1];
             upgradeSkillDice[0] = playerPlayerData.upgradeSkillDice[0];
             upgradeSkillDice[1] = playerPlayerData.upgradeSkillDice[1];
             upgradeSkillDice[2] = playerPlayerData.upgradeSkillDice[2];
             upgradeSkillDice[3] = playerPlayerData.upgradeSkillDice[3];
-            upgradeSkillDiceActive = playerPlayerData.upgradeSkillDiceActive;
-            
+            upgradeSkillDice2[0] = playerPlayerData.upgradeSkillDice2[0];
+            upgradeSkillDice2[1] = playerPlayerData.upgradeSkillDice2[1];
+            upgradeSkillDice2[2] = playerPlayerData.upgradeSkillDice2[2];
+            upgradeSkillDice2[3] = playerPlayerData.upgradeSkillDice2[3];
+            upgradeSkillDiceActive[0] = playerPlayerData.upgradeSkillDiceActive[0];
+            upgradeSkillDiceActive[1] = playerPlayerData.upgradeSkillDiceActive[1];
+
             kilnMeet = playerPlayerData.kilnMeet;
             obserMeet = playerPlayerData.obserMeet;
         }

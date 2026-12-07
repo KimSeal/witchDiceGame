@@ -972,18 +972,18 @@ public class AdventureManager : MonoBehaviour
         giveUpBtnAble(false);
         tagInit(0);
         adventureGold = jsonDataManager.Instance.getMoney();
-        addMoney(0,0);
+        addMoney(0, 0);
         adventureJewelMax = 9999;
         adventureJewel = 5;
         addMoney(1, 0);
         initMaxVal();
         stageDepthMax = 1;
-        
-        for (int i=0;i<6;i++)
+
+        for (int i = 0; i < 6; i++)
         {
             if (jsonDataManager.Instance.getChapterRead(i, 2) == 2)
             {
-                stageDepthMax = i+2;
+                stageDepthMax = i + 2;
             }
         }
 
@@ -993,11 +993,18 @@ public class AdventureManager : MonoBehaviour
         CharacterManager.Instance.setTestCharacterSet();
         CameraManager.Instance.updateInitPosition(new Vector3(-500f, 0f, mainCamera.transform.position.z));
 
-        jsonDataManager.Instance.setUpgradeSkillDiceActive(0);
-        jsonDataManager.Instance.setUpgradeSkillDice(0, -1);
-        jsonDataManager.Instance.setUpgradeSkillDice(1, -1);
-        jsonDataManager.Instance.setUpgradeSkillDice(2, -1);
-        jsonDataManager.Instance.setUpgradeSkillDice(3, -1);
+        for (int i = 0; i < 2; i++) {
+            if (jsonDataManager.Instance.getUpgradeSkillDiceActive(i) == 1)
+            {
+                jsonDataManager.Instance.setUpgradeSkillDiceActive(i, 0);
+                jsonDataManager.Instance.setUpgradeSkillDice(i, 0, -1);
+                jsonDataManager.Instance.setUpgradeSkillDice(i, 1, -1);
+                jsonDataManager.Instance.setUpgradeSkillDice(i, 2, -1);
+                jsonDataManager.Instance.setUpgradeSkillDice(i, 3, -1);
+            }
+
+        }
+
         //mainCamera.transform.position = new Vector3(-500f, 0f, mainCamera.transform.position.z);
 
         resetDice();
@@ -2336,7 +2343,26 @@ public class AdventureManager : MonoBehaviour
                         TalkManager.Instance.startTalk(147);
                         yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
                     }
-
+                    if(stageDepth == 1)
+                    {
+                        TalkManager.Instance.startTalk(148);
+                        yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
+                    }
+                    if (stageDepth == 2)
+                    {
+                        TalkManager.Instance.startTalk(153);
+                        yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
+                    }
+                    if (stageDepth == 3)
+                    {
+                        TalkManager.Instance.startTalk(154);
+                        yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
+                    }
+                    if (stageDepth == 4)
+                    {
+                        TalkManager.Instance.startTalk(155);
+                        yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
+                    }
                     giveUpBtnAble(true);
                 }
                 //데모 보스 클리어 확인
