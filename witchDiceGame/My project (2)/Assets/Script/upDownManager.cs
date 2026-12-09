@@ -744,8 +744,10 @@ public class upDownManager : MonoBehaviour
             skillDescUpdate("none", 0, 0, 0, 0,"???", TalkManager.Instance.getDesc(38));
             underHoverBar[1].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/townImage/spr_town_" + "lock");
         }
+        
         underTownOutline[idx].GetComponent<Image>().sprite
-                    = Resources.Load<Sprite>("sprite/TestSprite/diceImage/outline1");
+                        = Resources.Load<Sprite>("sprite/TestSprite/diceImage/outline1");
+         
         onOffUI(0, 1);
     }
     public void hoverOutUnderTownButton()
@@ -936,6 +938,11 @@ public class upDownManager : MonoBehaviour
         {
             return true;
         }
+        if (idx == 10 && jsonDataManager.Instance.getChapterRead(2, 2) == 2)
+        {
+            return true;
+        }
+
 
         return false;
     }

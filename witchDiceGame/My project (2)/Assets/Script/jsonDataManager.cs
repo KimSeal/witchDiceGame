@@ -41,7 +41,15 @@ public class jsonDataManager : MonoBehaviour
     public Sprite[] languageSelectButtonImage = new Sprite[2];
     public TextMeshProUGUI languageSelectDescText;
     public TextMeshProUGUI[] languageSelectButtonText = new TextMeshProUGUI[4];
-
+    public float getHardModeSelect_Destiny(int idx)
+    {
+        return playerPlayData.getHardModeSelect_Destiny(idx);
+    }
+    public void setHardModeSelect_Destiny(int idx, float val)
+    {
+        playerPlayData.setHardModeSelect_Destiny(idx,val);
+        SavePlayerDataToJson();
+    }
     public int getDiceChangeCost(int curCharacterIdx, int idx)
     {
         return playerPlayData.getChangeDiceCost(curCharacterIdx, idx);
@@ -514,6 +522,9 @@ public class jsonDataManager : MonoBehaviour
         playerPlayData.foodStreetMeet = true;
         SavePlayerDataToJson();
     }
+    public bool getHangerMeet() { return playerPlayData.hangerMeet; }
+    public void hangerMeet() { playerPlayData.setHangerMeet(); SavePlayerDataToJson(); }
+
     public void kilnMeet() { playerPlayData.setKilnMeet(); SavePlayerDataToJson(); }
     public void obserMeet() { playerPlayData.setObserMeet();SavePlayerDataToJson(); }
     public bool getKilnMeet() { return playerPlayData.getKilnMeet(); }
@@ -627,6 +638,7 @@ public class jsonDataManager : MonoBehaviour
         public int[] characterSelect = new int[2];
         public bool[] eventMeet = new bool[300];
         public bool recordArchiveMeet = false;
+        public bool hangerMeet = false;
 
         public bool foodStreetMeet = false;
         public int[] foodStreetStat0 = new int[4]; //음식 거리에서 분배된 스탯값.
@@ -655,6 +667,18 @@ public class jsonDataManager : MonoBehaviour
         public int[] upgradeSkillDice2 = { -1, -1, -1, -1 };
         public int[] upgradeSkillDiceActive = { 0, 0};
 
+        public float[] hardModeSelect_Destiny = { 0f, 25f, 0f, 66f };
+
+        public float getHardModeSelect_Destiny(int idx)
+        {
+            return hardModeSelect_Destiny[idx];
+        }
+        public void setHardModeSelect_Destiny(int idx, float val) {
+            hardModeSelect_Destiny[idx] = val;
+        }
+
+        public bool getHangerMeet() { return hangerMeet; }
+        public void setHangerMeet() { hangerMeet = true; }
         public void setObserMeet() { obserMeet=true; }
         public bool getObserMeet() { return obserMeet; }
         public void setKilnMeet() { kilnMeet=true; }
@@ -774,6 +798,7 @@ public class jsonDataManager : MonoBehaviour
         }
         public PlayerPlayData()
         {
+            this.hangerMeet = false;
             this.recordArchiveMeet = false;
             this.screenSize = 1;
             this.language = 1;
@@ -874,9 +899,15 @@ public class jsonDataManager : MonoBehaviour
             upgradeSkillDiceActive[1] = 0;
             kilnMeet = false;
             obserMeet = false;
+
+            setHardModeSelect_Destiny(0, 0);
+            setHardModeSelect_Destiny(1, 0);
+            setHardModeSelect_Destiny(3, 25f);
+            setHardModeSelect_Destiny(2, 66f);
         }
         public PlayerPlayData(PlayerPlayData playerPlayerData)
         {
+            this.hangerMeet =playerPlayerData.hangerMeet;
             this.recordArchiveMeet = playerPlayerData.recordArchiveMeet;
             this.screenSize = playerPlayerData.screenSize;
             this.money = playerPlayerData.money;
@@ -969,6 +1000,11 @@ public class jsonDataManager : MonoBehaviour
 
             kilnMeet = playerPlayerData.kilnMeet;
             obserMeet = playerPlayerData.obserMeet;
+
+            for (int i=0;i<hardModeSelect_Destiny.Length;i++)
+            {
+                setHardModeSelect_Destiny(i, playerPlayerData.getHardModeSelect_Destiny(i));
+            }
         }
         public bool getTalkIdxOnOff()
         {

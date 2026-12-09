@@ -57,6 +57,8 @@ public class mapperSlideBar : MonoBehaviour, IBeginDragHandler, IEndDragHandler,
         if (chkBegin)
         { 
             chkBegin = false;
+            jsonDataManager.Instance.setHardModeSelect_Destiny(opt-1, Camera.main.ScreenToWorldPoint(Input.mousePosition).x - leftX);
+            Debug.Log((opt-1).ToString() + " : " + jsonDataManager.Instance.getHardModeSelect_Destiny(opt - 1));
         }
 
     }

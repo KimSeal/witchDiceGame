@@ -40,12 +40,17 @@ public class TownManager : MonoBehaviour
     public bool townActive = false;
     public int anotherTown = 0;
 
-    public GameObject[] townNewMark = new GameObject[7];
+    public GameObject[] townNewMark = new GameObject[16];
     public GameObject[] townLockImage = new GameObject[6];
     public GameObject[] townNameObj = new GameObject[6];
 
     public Animator upperLandObj;
     public Animator upperLandAilObj;
+
+    public GameObject[] deskObj = new GameObject[6];
+    public Sprite[] deskSprite = new Sprite[6];
+    public Sprite[] deskLockSprite = new Sprite[6];
+    public GameObject[] deskNameObj = new GameObject[6];
     public int getAnotherTown()
     {
         return anotherTown;
@@ -101,7 +106,17 @@ public class TownManager : MonoBehaviour
         { // archieve
             return true;
         }
+        if (idx == 10 &&
+           (jsonDataManager.Instance.getChapterRead(2, 1) >= 1 && !jsonDataManager.Instance.getHangerMeet()))
+        { // hanger
+            return true;
+        }
 
+        if (idx == 0 || idx == 15)//
+        {
+            if (getTownNewMark(9) || getTownNewMark(10) || getTownNewMark(11) || getTownNewMark(12) || getTownNewMark(13) || getTownNewMark(14))
+                return true;
+        }
         return false;
     }
     private void shakeTownText(int idx)
@@ -240,7 +255,7 @@ public class TownManager : MonoBehaviour
 
 
 
-            for (int newMarkIdx=0;newMarkIdx<townNewMark.Length;newMarkIdx++)
+            for (int newMarkIdx=0;newMarkIdx<8;newMarkIdx++)
             {
                 if (getTownNewMark(newMarkIdx)) townNewMark[newMarkIdx].GetComponent<Animator>().Play("NewEvent");
                 else townNewMark[newMarkIdx].GetComponent<Animator>().Play("Empty");
@@ -269,6 +284,28 @@ public class TownManager : MonoBehaviour
             curTownIdx = 15;
             SoundManager_Sfx.Instance.playSound(70);
             CameraManager.Instance.updateInitPosition(new Vector3(-1500f, -1000f, CameraManager.Instance.cameraPointZ()));
+
+            for (int idx = 0; idx < 6; idx++)
+            {
+                if (upDownManager.Instance.townCondition(idx + 9))
+                {
+                    deskObj[idx].GetComponent<SpriteRenderer>().sprite = deskSprite[idx];
+                    deskNameObj[idx].SetActive(true);
+                }
+                else
+                {
+                    deskObj[idx].GetComponent<SpriteRenderer>().sprite = deskLockSprite[idx];
+                    deskNameObj[idx].SetActive(false);
+                }
+            }
+
+            for (int newMarkIdx = 8; newMarkIdx < 16; newMarkIdx++)
+            {
+                if (getTownNewMark(newMarkIdx)) townNewMark[newMarkIdx].GetComponent<Animator>().Play("NewEvent");
+                else townNewMark[newMarkIdx].GetComponent<Animator>().Play("Empty");
+            }
+            curTownIdx = 15;
+            hoverOutUIBtn();
         }
 
 
@@ -313,10 +350,20 @@ public class TownManager : MonoBehaviour
         {
             clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/townUI/spr_town_obser_on");
         }
+
+        if (i >= 9 && i<=14)
+        {
+            deskObj[i-9].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
+        }
+
     }
     public void hoverOutUIBtn()
     {
         clickAndImageChange.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_test_empty");
+        for (int i=0;i<deskObj.Length;i++)
+        {
+            deskObj[i].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+        }
     }
     public void backToTownUI()
     {

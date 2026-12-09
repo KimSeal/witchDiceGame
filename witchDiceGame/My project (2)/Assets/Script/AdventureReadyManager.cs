@@ -32,6 +32,7 @@ public class AdventureReadyManager : MonoBehaviour
     public TextMeshProUGUI ChapterNoGoText;
 
     [SerializeField]
+    public GameObject[] levelSelectDragObj = new GameObject[4];
     public Sprite[] levelSelectSprite = new Sprite[4];
     public Sprite[] activeButtonSprite = new Sprite[4];
     public TextMeshPro[] levelSelectText = new TextMeshPro[10]; // normal level, infinity level, curlevelText, val0, val1, val2, val3, 
@@ -43,7 +44,9 @@ public class AdventureReadyManager : MonoBehaviour
 
     public GameObject levelSelectImage;
     public GameObject levelMask;
-    
+
+    private float[] levelVal = new float[4];
+
     private int curLevelMode = 0;
     private bool levelSelectOnOff = false;
 
@@ -58,9 +61,13 @@ public class AdventureReadyManager : MonoBehaviour
     {
         ToolBarManager.Instance.toolBarOnOff(0);
     }
+    public float changePosToLevel(int opt)
+    {
+        return 0.0f;
+    }
     public void setAdventureLevel(int opt, float val)
     {
-        Debug.Log(val);
+        levelVal[opt] = val;
     }
 
     public void hoverInLevelSelect(int opt)
@@ -107,6 +114,28 @@ public class AdventureReadyManager : MonoBehaviour
     {
         activeLevelSelect(!levelSelectOnOff);
     }
+
+    public void updateLevelSelectBoard()
+    {
+        for (int i=0;i<4;i++) {
+            levelSelectDragObj[i].GetComponent<mapperSlideBar>().moveToPercent(levelVal[i]);
+        }
+        levelSelectText[3].text = TalkManager.Instance.getDesc(263) + "\n*" + 
+            changePosToLevel(0).ToString();
+        levelSelectText[4].text = TalkManager.Instance.getDesc(265) + "\n+" + 
+            ((int)changePosToLevel(1)).ToString(); ;
+
+        levelSelectText[5].text = TalkManager.Instance.getDesc(267) + "\n";
+        if (changePosToLevel(2) < 25f) levelSelectText[5].text += TalkManager.Instance.getDesc(244);
+        else if (changePosToLevel(2) < 50f) levelSelectText[5].text += TalkManager.Instance.getDesc(245);
+        else if (changePosToLevel(2) < 75f) levelSelectText[5].text += TalkManager.Instance.getDesc(242);
+        else levelSelectText[5].text += TalkManager.Instance.getDesc(243);
+
+        levelSelectText[6].text = TalkManager.Instance.getDesc(269) + "\n+" + 
+            changePosToLevel(3).ToString(); ;
+        levelSelectText[7].text = "";
+    }
+
     public void activeLevelSelect(bool onOff)
     {
         if (!onOff) {
@@ -121,12 +150,7 @@ public class AdventureReadyManager : MonoBehaviour
             hoverOutLevelSelect(); hoverOutActiveLevelSelect(); levelSelectActiveButton.GetComponent<SpriteRenderer>().sprite = activeButtonSprite[1];
             levelSelectText[0].text = TalkManager.Instance.getDesc(271);
             levelSelectText[1].text = TalkManager.Instance.getDesc(272);
-            levelSelectText[3].text = TalkManager.Instance.getDesc(263) + "\n*1.0";
-            levelSelectText[4].text = TalkManager.Instance.getDesc(265) + "\n+0";
-            levelSelectText[5].text = TalkManager.Instance.getDesc(267) + "\n" + TalkManager.Instance.getDesc(242);
-            levelSelectText[6].text = TalkManager.Instance.getDesc(269) + "\n+0.0";
-            levelSelectText[7].text = "";
-
+            updateLevelSelectBoard();
         }
         levelSelectOnOff = onOff;
     }
@@ -389,6 +413,11 @@ public class AdventureReadyManager : MonoBehaviour
         warningTextArr[2] = 177;
         updateWarningImage();
         activeLevelSelect(false);
+
+        for (int i = 0; i < levelVal.Length; i++)
+        {
+            levelVal[i] = jsonDataManager.Instance.getHardModeSelect_Destiny(i);
+        }
 
         CharacterManager.Instance.setTestCharacterSet();
         //CharacterManager.Instance.setCharacter(2, jsonDataManager.Instance.getCharacterSelect(1));
