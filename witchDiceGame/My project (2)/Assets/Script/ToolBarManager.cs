@@ -347,6 +347,22 @@ public class ToolBarManager : MonoBehaviour
         toolBarDesc.text = TalkManager.Instance.getDesc(toolBarContentIdx[idx]);
         if (idx == 21) toolBarDesc.text += ("\n( $" + BattleManager.Instance.getRerollNeedGold().ToString() + ")");
     }
+    public void setToolBarCooltime(int idx)
+    {
+
+        toolBarOnOff(1);
+        toolBarDiceInfo.SetActive(false);
+        toolBarCharacterInfo.SetActive(false);
+
+        for (int i = 0; i < 6; i++)
+        {
+            toolBarDice[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
+        }
+        toolBarImage.GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/TestSprite/extraUIButton/spr_knowButton");
+        toolBarTitle.text = TalkManager.Instance.getDesc(toolBarTitleIdx[28]);
+        toolBarDesc.text = TalkManager.Instance.getDesc(313);
+        toolBarDesc.text += BattleManager.Instance.getMyCoolTime(idx).ToString() + " )";
+    }
     public void setToolBarStat(int idx)
     {
         toolBarOnOff(1);

@@ -64,11 +64,18 @@ public class AdventureReadyManager : MonoBehaviour
     }
     public float changePosToLevel(int opt)
     {
-        if(opt == 0)
+        if (AdventureManager.Instance.getTutorial() != 0)
+        {
+            if (opt == 0) return 1.0f;
+            if (opt == 1) return 0.0f;
+            if (opt == 2) return 1.0f;
+            if(opt == 3) return 0.0f;
+        }
+        if (opt == 0)
         {
             return (float)(Math.Round((levelVal[0] / 25.0f), 2) + 1.0f);
         }
-        if(opt == 1 || opt == 2)
+        if (opt == 1 || opt == 2)
         {
             if (levelVal[opt] < 25f) { return 0.0f; }
             else if (levelVal[opt] < 50f) { return 1.0f; }
@@ -133,7 +140,7 @@ public class AdventureReadyManager : MonoBehaviour
         activeLevelSelect(!levelSelectOnOff);
     }
 
-    public float makeTotalScore()
+    public float makeTotalScore() //리턴 값의 최대가 50이 되어야한다.
     {
         float score = 0.0f;
         score += levelVal[0] + levelVal[3];

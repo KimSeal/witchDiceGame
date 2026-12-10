@@ -220,17 +220,37 @@ public class upDownManager : MonoBehaviour
         if (!onOff)
         {
             skillCoolTimeCover[idx].SetActive(false);
-            if(animOnOff)skillCoolTimeCover2Origin[idx].GetComponent<Animator>().Play("Active");
+            if (animOnOff)
+            {
+                skillCoolTimeCover2Origin[idx].GetComponent<Animator>().Play("Active");
+            }
         }
         else
         {
             skillCoolTimeCover[idx].SetActive(true);
-            if (animOnOff) skillCoolTimeCoverOrigin[idx].GetComponent<Animator>().Play("Active");
+            if (animOnOff)
+            {
+                if (BattleManager.Instance.getMyCoolTime(idx) == 1)
+                {
+                    skillCoolTimeCoverOrigin[idx].GetComponent<Animator>().Play("Active");
+                }
+                else
+                {
+                    skillCoolTimeCoverOrigin[idx].GetComponent<Animator>().Play("Active2");
+                }
+            }
         }
+    }
+    public void setSkillCoolTimeOnlyOne(int idx) {
+        skillCoolTimeCoverOrigin[idx].GetComponent<Animator>().Play("Default");
     }
     public void hoverInSkillCoolTime()
     {
         ToolBarManager.Instance.setToolBar(28);
+    }
+    public void hoverInSkillCoolTime(int idx)
+    {
+        ToolBarManager.Instance.setToolBarCooltime(idx);
     }
     public void hoverOutSkillCoolTime()
     {

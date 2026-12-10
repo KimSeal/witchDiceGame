@@ -395,7 +395,7 @@ public class BattleManager : MonoBehaviour
     {
         if (team && ((int)AdventureReadyManager.Instance.changePosToLevel(2) != 0))
         {
-            if (AdventureManager.Instance.getAdminMode() == 0)
+            //if (AdventureManager.Instance.getAdminMode() == 0)
             {
                 myCoolTimeArr[idx / 10 * 2 + idx % 10] = 1 + (int)AdventureReadyManager.Instance.changePosToLevel(2);
                 upDownManager.Instance.setSkillCoolTimeCover(idx / 10 * 2 + idx % 10, true, true);
@@ -425,6 +425,10 @@ public class BattleManager : MonoBehaviour
                 if (myCoolTimeArr[i] > 0)
                 {
                     myCoolTimeArr[i] -= 1;
+                    if(myCoolTimeArr[i] == 1)
+                    {
+                        upDownManager.Instance.setSkillCoolTimeOnlyOne(i);
+                    }
                     if (myCoolTimeArr[i] == 0) {
                         upDownManager.Instance.setSkillCoolTimeCover(i, false, true);
                     }

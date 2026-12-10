@@ -1501,6 +1501,7 @@ public class AdventureManager : MonoBehaviour
         resetItemResult();
 
         upDownManager.Instance.setInit(adventureGold, adventureJewel);
+        balpanCurPointText.GetComponent<TextMeshPro>().text = "";
 
         meetDiceEvent(false, false);
         diceEntity.SetActive(false);
