@@ -198,6 +198,27 @@ public abstract class Character
         this.shadow = character.shadow;
         this.money = character.getMoney();
     }
+
+    public void upgradeByInit()
+    {
+        this.hp = (int)(this.hp * AdventureReadyManager.Instance.changePosToLevel(0)); 
+        this.maxHp = (int)(this.maxHp * AdventureReadyManager.Instance.changePosToLevel(0));
+        
+        this.getCharacter_battle().upgrade(2, this.getPhyAtk() * (int)(AdventureReadyManager.Instance.changePosToLevel(0) - 1.0f));
+        this.getCharacter_battle().upgrade(4, this.getMagAtk() * (int)(AdventureReadyManager.Instance.changePosToLevel(0) - 1.0f));
+        this.getCharacter_battle().upgrade(5, this.getSpeed() * (int)(AdventureReadyManager.Instance.changePosToLevel(0) - 1.0f));
+
+        //this.getCharacter_battle().upgrade(6, this.getArmor() * (int)(AdventureReadyManager.Instance.changePosToLevel(0)));
+
+        this.hp += (int)(this.hp * AdventureReadyManager.Instance.changePosToLevel(3) * AdventureManager.Instance.getStageMoveNum());
+        this.maxHp += (int)(this.maxHp * AdventureReadyManager.Instance.changePosToLevel(3) * AdventureManager.Instance.getStageMoveNum());
+        this.getCharacter_battle().upgrade(2, (int)(this.phyAtk * AdventureReadyManager.Instance.changePosToLevel(3) * AdventureManager.Instance.getStageMoveNum()));
+        this.getCharacter_battle().upgrade(4, (int)(this.magAtk * AdventureReadyManager.Instance.changePosToLevel(3) * AdventureManager.Instance.getStageMoveNum()));
+        this.getCharacter_battle().upgrade(5, (int)(this.speed * AdventureReadyManager.Instance.changePosToLevel(3) * AdventureManager.Instance.getStageMoveNum()));
+        //this.getCharacter_battle().upgrade(6, this.getArmor() * (int)(AdventureReadyManager.Instance.changePosToLevel(3) * AdventureManager.Instance.getStageMoveNum()));
+
+        this.getCharacter_battle().upgrade(6, (int)(AdventureReadyManager.Instance.changePosToLevel(1)));
+    }
     public void upgradeSkill(int skillIdx)
     {
         if(skillIdx>=0) skillArr[skillIdx % 2] = new Skill(destiny.findSkill(skillIdx)); //짝수면 0번 스킬 홀수면 1번스킬 강화

@@ -393,11 +393,11 @@ public class BattleManager : MonoBehaviour
     }
     public void setSkillCoolTime(bool team, int idx)
     {
-        if (team)
+        if (team && ((int)AdventureReadyManager.Instance.changePosToLevel(2) != 0))
         {
             if (AdventureManager.Instance.getAdminMode() == 0)
             {
-                myCoolTimeArr[idx / 10 * 2 + idx % 10] = 2;
+                myCoolTimeArr[idx / 10 * 2 + idx % 10] = 1 + (int)AdventureReadyManager.Instance.changePosToLevel(2);
                 upDownManager.Instance.setSkillCoolTimeCover(idx / 10 * 2 + idx % 10, true, true);
                 upDownManager.Instance.changeUnderSkillCover(idx / 10, idx % 10, false);
             }

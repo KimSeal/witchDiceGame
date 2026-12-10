@@ -46,7 +46,7 @@ public class mapperSlideBar : MonoBehaviour, IBeginDragHandler, IEndDragHandler,
             }
             else if (opt >= 1 && opt <= 4)
             {
-                AdventureReadyManager.Instance.setAdventureLevel(opt, mouseX - leftX);
+                AdventureReadyManager.Instance.setAdventureLevel(opt-1, mouseX - leftX);
             }
             this.transform.position = new Vector3(mouseX, this.transform.position.y, this.transform.position.z);//eventData.position;//currentPos;
         }
@@ -55,10 +55,14 @@ public class mapperSlideBar : MonoBehaviour, IBeginDragHandler, IEndDragHandler,
     public void OnEndDrag(PointerEventData eventData)
     {
         if (chkBegin)
-        { 
+        {
+            float mouseX = Camera.main.ScreenToWorldPoint(Input.mousePosition).x;
+            if (mouseX > rightX) mouseX = rightX;
+            if (mouseX < leftX) mouseX = leftX;
             chkBegin = false;
-            jsonDataManager.Instance.setHardModeSelect_Destiny(opt-1, Camera.main.ScreenToWorldPoint(Input.mousePosition).x - leftX);
+            jsonDataManager.Instance.setHardModeSelect_Destiny(opt-1, mouseX - leftX);
             Debug.Log((opt-1).ToString() + " : " + jsonDataManager.Instance.getHardModeSelect_Destiny(opt - 1));
+            AdventureReadyManager.Instance.setAdventureLevel(opt-1, mouseX - leftX);
         }
 
     }

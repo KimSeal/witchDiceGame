@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
+using System;
 
 public class AdventureReadyManager : MonoBehaviour
 {
@@ -63,11 +64,28 @@ public class AdventureReadyManager : MonoBehaviour
     }
     public float changePosToLevel(int opt)
     {
+        if(opt == 0)
+        {
+            return (float)(Math.Round((levelVal[0] / 25.0f), 2) + 1.0f);
+        }
+        if(opt == 1 || opt == 2)
+        {
+            if (levelVal[opt] < 25f) { return 0.0f; }
+            else if (levelVal[opt] < 50f) { return 1.0f; }
+            else if (levelVal[opt] < 75f) { return 2.0f; }
+            else return 3.0f;
+        }
+        //if(opt == 2) { return levelVal[2]; }
+        if(opt == 3)
+        {
+            return (float)Math.Round((levelVal[3] / 100.0f) , 2);
+        }
         return 0.0f;
     }
     public void setAdventureLevel(int opt, float val)
     {
         levelVal[opt] = val;
+        updateLevelSelectBoard();
     }
 
     public void hoverInLevelSelect(int opt)
@@ -115,25 +133,49 @@ public class AdventureReadyManager : MonoBehaviour
         activeLevelSelect(!levelSelectOnOff);
     }
 
+    public float makeTotalScore()
+    {
+        float score = 0.0f;
+        score += levelVal[0] + levelVal[3];
+
+        if (levelVal[1] < 25.0f) score += 25f;
+        else if (levelVal[1] < 50f) score += 50f;
+        else if (levelVal[1] < 75f) score += 75f;
+        else score += 100f;
+
+        if (levelVal[2] < 25.0f) score += 25f;
+        else if (levelVal[2] < 50f) score += 50f;
+        else if (levelVal[2] < 75f) score += 75f;
+        else score += 100f;
+
+        return score / 8f;
+    }
+
     public void updateLevelSelectBoard()
     {
         for (int i=0;i<4;i++) {
             levelSelectDragObj[i].GetComponent<mapperSlideBar>().moveToPercent(levelVal[i]);
         }
+
         levelSelectText[3].text = TalkManager.Instance.getDesc(263) + "\n*" + 
             changePosToLevel(0).ToString();
         levelSelectText[4].text = TalkManager.Instance.getDesc(265) + "\n+" + 
-            ((int)changePosToLevel(1)).ToString(); ;
+            ((int)changePosToLevel(1)).ToString(); 
 
         levelSelectText[5].text = TalkManager.Instance.getDesc(267) + "\n";
+        levelSelectText[5].text += ((int)changePosToLevel(2)).ToString(); 
+        /*
         if (changePosToLevel(2) < 25f) levelSelectText[5].text += TalkManager.Instance.getDesc(244);
         else if (changePosToLevel(2) < 50f) levelSelectText[5].text += TalkManager.Instance.getDesc(245);
         else if (changePosToLevel(2) < 75f) levelSelectText[5].text += TalkManager.Instance.getDesc(242);
         else levelSelectText[5].text += TalkManager.Instance.getDesc(243);
-
+        */
         levelSelectText[6].text = TalkManager.Instance.getDesc(269) + "\n+" + 
             changePosToLevel(3).ToString(); ;
         levelSelectText[7].text = "";
+
+        levelMask.transform.position = new Vector3(-962f + makeTotalScore(), 
+            levelMask.transform.position.y, levelMask.transform.position.z);
     }
 
     public void activeLevelSelect(bool onOff)
@@ -235,8 +277,8 @@ public class AdventureReadyManager : MonoBehaviour
                     if (sparkVal[i] >= 2.0f)
                     {
                         backgroundSpark[spark[i]].GetComponent<SpriteRenderer>().color = new Color(255f, 255f, 255f, 0f);
-                        sparkVal[i] = Random.Range(-2.0f, -0.5f);
-                        spark[i] = Random.Range(0, 9);
+                        sparkVal[i] = UnityEngine.Random.Range(-2.0f, -0.5f);
+                        spark[i] = UnityEngine.Random.Range(0, 9);
                         if (spark[i] == spark[(i + 1) % 2]) spark[i] = (spark[i] + 1) % 9;
                     }
                 }
@@ -438,7 +480,7 @@ public class AdventureReadyManager : MonoBehaviour
         enterCharacterMove[0] = 0;
         enterCharacterMove[1] = -20;
 
-        spark[0] = Random.Range(0, 9);
+        spark[0] = UnityEngine.Random.Range(0, 9);
         spark[1] = (spark[0] + 1) % 9;
         for (int i = 0; i < 9; i++)
         {

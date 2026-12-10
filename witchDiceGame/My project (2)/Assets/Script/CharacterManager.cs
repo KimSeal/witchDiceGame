@@ -588,7 +588,8 @@ public class CharacterManager : MonoBehaviour
                 case 90:
                     character = new DiceGreret(0, destinyList_monster[characterIdx]); break;
             }
-            character.getCharacter_battle().upgrade(6, destinyList_monster[characterIdx].getArmor());
+            character.upgradeByInit();
+            //character.getCharacter_battle().upgrade(6, destinyList_monster[characterIdx].getArmor());
             for(int i=0;i<6;i++) character.changeDiceNum(i, destinyList_monster[characterIdx].getBaseDiceNum(i));
         }
     }

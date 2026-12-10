@@ -43,7 +43,7 @@ public class AdventureManager : MonoBehaviour
         }
     }
 
-    private int adminMode = 2;
+    private int adminMode = 1;
     public int getAdminMode() { return adminMode; }
 
     [SerializeField]
@@ -62,6 +62,7 @@ public class AdventureManager : MonoBehaviour
     public int stageDepthMax = 0; //플레이어가 갈수 있는 최대 깊이
     private int stageNum = 0; //몇번째 스테이지인지 받는다.
     private int stageIdx = 0; //이번 스테이지에서 몇번째 맵인지(1-1 1-2의 개념) 
+    private int stageMoveNum = 0;
     private int[] witchPower = new int[2];
     [SerializeField] public GameObject witchHatButton;
 
@@ -1485,6 +1486,14 @@ public class AdventureManager : MonoBehaviour
     }
     public bool giveUpChk = false;
 
+    public void initStageMoveNum()
+    {
+        stageMoveNum = 0;
+    }
+    public void addStageMoveNum() {
+        stageMoveNum += 1;
+    }
+    public int getStageMoveNum() {return stageMoveNum;}
     private IEnumerator phase_Manage_Coroutine(int stageNumTemp)
     {
         giveUpChk = false;
@@ -1515,7 +1524,7 @@ public class AdventureManager : MonoBehaviour
         makeStage_placeBalpan(); // 스테이지에 맞춰 발판 생성
         stageIdx = -1;
         updateCharacterFace();
-        
+        initStageMoveNum();
 
         resetItemResult();          //이전 결과물로 나온 아이템들을 얻지 못하게 초기화.
         resultObj.SetActive(false);
@@ -1618,9 +1627,14 @@ public class AdventureManager : MonoBehaviour
             //error 발생 지점.
             balpanUpDownButton[0].SetActive(true);
             balpanUpDownButton[1].SetActive(true);
-            balpanCurPointText.GetComponent<TextMeshPro>().text = (stageIdx+1).ToString() + " / " + (adventureEventArr.Length ).ToString();
+            balpanCurPointText.GetComponent<TextMeshPro>().text =
+                    "<size=90>" + (stageIdx + 1).ToString() + " / " + (adventureEventArr.Length).ToString() + "</size>\nX "
+                     + ((AdventureReadyManager.Instance.changePosToLevel(0) + 
+                     (Mathf.Round(AdventureReadyManager.Instance.changePosToLevel(0) * AdventureReadyManager.Instance.changePosToLevel(3) * getStageMoveNum() * 100f) / 100f)).ToString());
 
-            if (stageIdx == -1) balpanCurPointText.GetComponent<TextMeshPro>().text = "START!";
+
+            if (stageIdx == -1) balpanCurPointText.GetComponent<TextMeshPro>().text = "<size=90>START!</size>\nX " 
+                    + (AdventureReadyManager.Instance.changePosToLevel(0).ToString()) ;
             balpanArrow.GetComponent<Animator>().Play("Idle");
             balpanArrow.transform.position = balpanObj[2].transform.position; //+ new Vector3(0, 8, 0);
             BattleManager.Instance.makeCoin(1, balpanArrow.transform.position);
@@ -1712,9 +1726,7 @@ public class AdventureManager : MonoBehaviour
                     balpanArrow.transform.position = balpanObj[i + 1 + 2].transform.position;// + new Vector3(0,8,0);
                 }
 
-                
                 stageIdx++;
-                balpanCurPointText.GetComponent<TextMeshPro>().text = (stageIdx+1).ToString() + " / " + (adventureEventArr.Length).ToString();
                 
                 if (adventureEventList[stageNum][adventureEventArr[stageIdx]].getEventType() >= ((getAdminMode() < 2) ? 98 : 100)) //만약 무조건 멈춰야 하는 곳인 경우 정지시킨다.
                 {
@@ -1723,6 +1735,7 @@ public class AdventureManager : MonoBehaviour
                     if (i + 1 + 2 < 10) setBalpan(i+1+2, adventureEventList[stageNum][adventureEventArr[stageIdx]]);
 
                     balpanArrow.GetComponent<Animator>().Play("Stop");
+                    
                     SoundManager_Sfx.Instance.playSound(11);
                     break;
                 }
@@ -1740,6 +1753,12 @@ public class AdventureManager : MonoBehaviour
                 {
                     BattleManager.Instance.makeCoin(1, balpanArrow.transform.position); //운명조각 얻기
                 }
+
+                balpanCurPointText.GetComponent<TextMeshPro>().text =
+                    "<size=90>" + (stageIdx + 1).ToString() + " / " + (adventureEventArr.Length).ToString() + "</size>\nX "
+                     + ((AdventureReadyManager.Instance.changePosToLevel(0) +
+                     (Mathf.Round(AdventureReadyManager.Instance.changePosToLevel(0) * AdventureReadyManager.Instance.changePosToLevel(3) * getStageMoveNum() * 100f) / 100f)).ToString());
+
                 yield return new WaitForSeconds((0.5f / moveCount));
                 
             }
@@ -2439,6 +2458,7 @@ public class AdventureManager : MonoBehaviour
                     if (gameOverChk) continue;
                     giveUpBtnAble(false);
                 }
+                addStageMoveNum();
                 storeEntityObj.SetActive(false);
                 resultObj.SetActive(false);
                 clickAdventureChangeToolbar();
