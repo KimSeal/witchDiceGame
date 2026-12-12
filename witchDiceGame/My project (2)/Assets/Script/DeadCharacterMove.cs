@@ -189,7 +189,7 @@ public class DeadCharacterMove : MonoBehaviour
 
         dir = 0;
     }
-    public void setMode(Vector3 initPoint , int modeVal, int damage)
+    public void setMode(Vector3 initPoint , int modeVal, long damage)
     {
         initMode();
         this.initPoint = initPoint;

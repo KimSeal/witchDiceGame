@@ -104,7 +104,7 @@ public class Holemole : Character
             if (BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]) != null &&
                 BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]).getCurState() == 0)
             {
-                int armorNum = BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]).getArmor();
+                long armorNum = BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]).getArmor();
                 for (int i=0;i <= armorNum;i++) {
                     packets.Add(new TakeSkillPacket(sendSkillPacket.targetIdx[0],
                         (sendSkillPacket.diceNum[0] + 1) * this.getPhyAtk(), 0));
@@ -250,7 +250,7 @@ public class Nepenthes : Character
             if (BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]) != null &&
                 BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]).getCurState() == 0)
             {
-                int tempVal = BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]).getHp() / 5;
+                long tempVal = BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]).getHp() / 5;
                 packets.Add(new TakeSkillPacket(sendSkillPacket.targetIdx[0], tempVal + this.getPhyAtk(), 0, 0));
                 packets.Add(new TakeSkillPacket(sendSkillPacket.useCharacterIdx+4, tempVal + this.getPhyAtk(), 0, 1));
                 if (this.getPossible(20))
@@ -324,7 +324,7 @@ public class Rafflesia : Character
             if (BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]) != null &&
                 BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]).getCurState() == 0)
             {
-                int tempVal = BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]).getHp() / 5;
+                long tempVal = BattleManager.Instance.getCharacter(sendSkillPacket.targetIdx[0]).getHp() / 5;
                 packets.Add(new TakeSkillPacket(sendSkillPacket.targetIdx[0], tempVal, 0, 10));
                 packets.Add(new TakeSkillPacket(sendSkillPacket.useCharacterIdx + 4, tempVal, 0, 11));
             }

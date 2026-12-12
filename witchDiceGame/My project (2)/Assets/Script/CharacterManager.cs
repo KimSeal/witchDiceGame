@@ -604,7 +604,7 @@ public class CharacterManager : MonoBehaviour
     }
 
     //살아있는 캐릭터 배치
-    public void setCharacter(int place, int characterIdx)
+    public void setCharacter(long place, int characterIdx)
     {
         if (place > 3) place = 3;
         if (characterIdx == -99999) return;
@@ -624,9 +624,12 @@ public class CharacterManager : MonoBehaviour
         //아군
         myCharacter[place] = character; 
     }
-    public void emptyEnemyCharacter(int place)
+    public void emptyEnemyCharacter(long place)
     {
-        enemyCharacter[place] = null;
+        if (place >= 0 && place < 4)
+        {
+            enemyCharacter[place] = null;
+        }
     }
     public void emptyMyCharacter(int place)
     {
@@ -638,7 +641,7 @@ public class CharacterManager : MonoBehaviour
         return myCharacter[idx];
     }
 
-    public Character getCharacter(bool myTeam, int idx)
+    public Character getCharacter(bool myTeam, long idx)
     {
         if(myTeam) return myCharacter[idx];
         return enemyCharacter[idx];

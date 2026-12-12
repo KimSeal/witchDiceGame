@@ -6,7 +6,8 @@ public class Destiny
 { 
     public int DestinyIdx;
     public string Enemy, Name, Sex;
-    public int phyAtk, magAtk, speed, maxHp, shadow, money, armor;
+    public long phyAtk, magAtk, speed, maxHp, armor;
+    public int shadow, money;
     public int[] baseDiceNum = new int[6];
     //int[] needDiceArr = new int[10];
 
@@ -75,7 +76,7 @@ public class Destiny
         this.money = destinyReader.money;
         //diceToArr();
     }
-    public int getArmor()
+    public long getArmor()
     {
         return this.armor;
     }

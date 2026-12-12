@@ -4,10 +4,10 @@ using UnityEngine;
 
 public class Character_battle{
     private int originIdx;
-    private int atk;
-    private int mag;
-    private int spd;
-    private int armor;
+    private long atk;
+    private long mag;
+    private long spd;
+    private long armor;
     private int diceState;
     private int characterState;
     private int skillUseCount0 = 0;
@@ -49,29 +49,29 @@ public class Character_battle{
     {
         return originIdx;
     }
-    public int getAtk()
+    public long getAtk()
     {
         return atk;
     }
-    public int getSpeed()
+    public long getSpeed()
     {
         return this.spd;
     }
-    public int getMag() { return mag; }
+    public long getMag() { return mag; }
     public void setOriginIdx(int originIdx)
     {
         this.originIdx = originIdx;
     }
-    public int getArmor()
+    public long getArmor()
     {
         return armor;
     }
-    public void setArmor(int a) {
+    public void setArmor(long a) {
         this.armor = a;
     }
 
 
-    public void upgrade(int idx, int val)
+    public void upgrade(int idx, long val)
     {
         if (idx == 2) {  //공격력업
             this.atk += val;
@@ -102,8 +102,9 @@ public abstract class Character
 {
     // 0 : 활성화 1: 미배정 2: 비활성화 3 : 사용불가
     protected int curState = 3;
-    protected int level = 0, exp = 0, phyAtk = 0, magAtk = 0, speed = 0,
-        hp = 0, maxHp = 0;
+    protected int level = 0, exp = 0; 
+    protected long phyAtk = 0, magAtk = 0, speed = 0;
+    protected long hp = 0, maxHp = 0;
 
     protected Item[] item = new Item[2];
     //버프, 디버프, 상태이상, 패시브, 지닌 주사위
@@ -373,11 +374,11 @@ public abstract class Character
     }
     public void setCurState(int input) { curState = input; }
     public int getCurState(){ return curState; }
-    public int getHp() {return hp; }
-    public int getArmor() {
+    public long getHp() {return hp; }
+    public long getArmor() {
         return this.character_battle.getArmor();
     }
-    public int getMaxHp() { return maxHp; }
+    public long getMaxHp() { return maxHp; }
     public Skill skillUse(int selNum)
     {
         return skillArr[selNum];//destiny.findSkill(skillIdx[selNum]);
@@ -503,33 +504,33 @@ public abstract class Character
         }
         return -1;
     }
-    public int getPhyAtk(int opt)
+    public long getPhyAtk(int opt)
     {
         if (opt == 0) return phyAtk;
         if (opt == 1) return character_battle.getAtk();
         return 0;
     }
-    public int getMagAtk(int opt)
+    public long getMagAtk(int opt)
     {
         if (opt == 0) return magAtk;
         if (opt == 1) return character_battle.getMag();
         return 0;
     }
-    public int getSpeed(int opt) {
+    public long getSpeed(int opt) {
         if (opt == 0) return speed;
         if (opt == 1) return character_battle.getSpeed();
         return 0;
     }
-    public int getPhyAtk(){
+    public long getPhyAtk(){
         if (phyAtk + character_battle.getAtk() < 0) return 0;
         if (phyAtk + character_battle.getAtk() > AdventureManager.Instance.getAtkMaxVal()) return AdventureManager.Instance.getAtkMaxVal();
         return phyAtk + character_battle.getAtk(); 
     }
-    public int getMagAtk() {
+    public long getMagAtk() {
         if (magAtk + character_battle.getMag() < 0) return 0;
         if (magAtk + character_battle.getMag() > AdventureManager.Instance.getMagMaxVal()) return AdventureManager.Instance.getMagMaxVal();
         return magAtk + character_battle.getMag(); }
-    public int getSpeed() {
+    public long getSpeed() {
         if (speed + character_battle.getSpeed() < 0) return 0;
         if (speed + character_battle.getSpeed() > AdventureManager.Instance.getSpdMaxVal()) return AdventureManager.Instance.getSpdMaxVal();
         return speed + character_battle.getSpeed(); 
@@ -546,7 +547,7 @@ public abstract class Character
         return 0;
     }
 
-    public int downGradeDamage(int damage)
+    public int downGradeDamage(long damage)
     {
         this.hp -= damage;
         if (this.hp <= 0)
@@ -570,14 +571,14 @@ public abstract class Character
         }
         
     }
-    public int upGrade(int idx, int val)
+    public int upGrade(int idx, long val)
     {  //0 : 체력 / 1: 최대체력  / 4:방어도 / 5:공격력 / 6:마법 감응력 / 7.스피드 
         if (idx == 0){
             this.hp += val;
             if (hp > maxHp) hp = maxHp;
         }
         if (idx == 1){
-            int tempMaxHp = maxHp;
+            long tempMaxHp = maxHp;
             maxHp += val;
             this.hp += maxHp - tempMaxHp; 
         }
@@ -618,7 +619,7 @@ public abstract class Character
         return 0;
     }
 
-    public int downGrade(int idx, int val)
+    public int downGrade(int idx, long val)
     {  //0 : 체력 / 1: 최대체력  / 4:방어도
        /// 5:공격력 / 6:마법 감응력/ 7 : 스피드
         if (idx == 0) //체력이 줄었고 

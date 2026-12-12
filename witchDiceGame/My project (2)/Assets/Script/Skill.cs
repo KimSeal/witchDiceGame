@@ -50,7 +50,7 @@ public class SendSkillPacket //단일 공격에 대한 Packet이다.
 }
 public class TakeSkillPacket //각각이 공격 하나하나에 대한 Packet
 {
-    public TakeSkillPacket(int targetIdx, int val, int stateChange)
+    public TakeSkillPacket(int targetIdx, long val, int stateChange)
     {
         this.targetIdx = targetIdx;
         this.val = val;
@@ -60,7 +60,7 @@ public class TakeSkillPacket //각각이 공격 하나하나에 대한 Packet
         this.useCharacterIdx = -999;
     }
 
-    public TakeSkillPacket(int targetIdx, int val, int stateChange, int skillType)
+    public TakeSkillPacket(int targetIdx, long val, int stateChange, int skillType)
     {
         this.targetIdx = targetIdx;
         this.val = val;
@@ -72,7 +72,7 @@ public class TakeSkillPacket //각각이 공격 하나하나에 대한 Packet
 
 
     private int targetIdx;
-    private int val;
+    private long val;
     private int stateChange;
     private int diceChange;
     private int useCharacterIdx = 0;
@@ -97,7 +97,7 @@ public class TakeSkillPacket //각각이 공격 하나하나에 대한 Packet
         return this.skillType;
     }
 
-    public int getVal () { return val; }
+    public long getVal () { return val; }
     public int getStateChange() { return stateChange; }
     public void addVal(int val) { this.val += val; }
     public void mulVal(int val) { this.val *= val; }

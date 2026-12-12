@@ -43,7 +43,7 @@ public class BattleManager : MonoBehaviour
 
     private int[] noThrowCharacter = { 10003,10004,10012,10013,  10023, 10033,   10036,   10044,10045, //여기까지 데모버전 애들
                                         10056, 10059, 10066, 10067, 10068, 10069,10070, 10079,10080,10087, 10088, 10090,};
-    public void doDeadEvent(int characterIdx, int damage) //적 대상 애니메이션
+    public void doDeadEvent(int characterIdx, long damage) //적 대상 애니메이션
     {
         if(enemyCharacter[characterIdx].getDestiny().getDestinyIdx() == 10089 ||
             enemyCharacter[characterIdx].getDestiny().getDestinyIdx() == 10090 ||
@@ -793,11 +793,11 @@ public class BattleManager : MonoBehaviour
     }
 
 
-    private int getTotalHp(Character character)
+    private long getTotalHp(Character character)
     {
         return character.getHp() + character.getCharacter_battle().getArmor();
     }
-    private int getTotalAtk(Character character)
+    private long getTotalAtk(Character character)
     {
         return character.getPhyAtk() + character.getCharacter_battle().getAtk();
     }
@@ -877,8 +877,8 @@ public class BattleManager : MonoBehaviour
                 }
                 else
                 {
-                    float hpTemp = (float)enemyCharacter[i].getMaxHp() * 0.2f;
-                    int hpTemp2 = (int)((float)enemyCharacter[i].getHp() / hpTemp);
+                    long hpTemp = enemyCharacter[i].getMaxHp() / 5;
+                    long hpTemp2 = (enemyCharacter[i].getHp() / hpTemp);
                     if (hpTemp2 == 5) hpTemp2 = 4;
                     enemyHpUIBack[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/hpUI/spr_hp_" + (hpTemp2 + 1).ToString());
                 }
@@ -3149,7 +3149,7 @@ public class BattleManager : MonoBehaviour
 
     }
 
-    private void battleAnimationControl(int characterIdx, int option, int damage)
+    private void battleAnimationControl(int characterIdx, int option, long damage)
     {
         //option은 변화시킬 대상에 대한 정보
         //0 : empty(아마 원복에 쓸듯해서 방치)
@@ -3410,9 +3410,9 @@ public class BattleManager : MonoBehaviour
     }
 
 
-    private int makeBattleFontSize(int input) //상단 텍스트 폰트 사이즈 생성을 담당. 1050뎀 이상일때 520을 최대로 둔다.
+    private long makeBattleFontSize(long input) //상단 텍스트 폰트 사이즈 생성을 담당. 1050뎀 이상일때 520을 최대로 둔다.
     {
-        int result =0;
+        long result =0;
         if (input < 50) result = 100;
         else if (input > 500) result = 230;
         else result = 100 + (input - 50) * 130 / 450;
@@ -3442,7 +3442,7 @@ public class BattleManager : MonoBehaviour
 
     bool passiveItemChk = false;
 
-    public void setBattleFontSize(int val, int widthNum)
+    public void setBattleFontSize(long val, int widthNum)
     {
         if(val == 0)
         {
@@ -3691,7 +3691,7 @@ public class BattleManager : MonoBehaviour
         temp.GetComponent<Animator>().Play("ArmorBreak", -1, 0f);
     }
 
-    public bool makeCalculateText(bool myTeam, int skillType, int idx, int val, int height)
+    public bool makeCalculateText(bool myTeam, int skillType, int idx, long val, int height)
     {
         if (val == 0) return false;
         else
@@ -3711,7 +3711,7 @@ public class BattleManager : MonoBehaviour
         }
         return false;
     }
-    public bool makeCalculateText_critical(bool myTeam, int skillType, int idx, int val, int height)
+    public bool makeCalculateText_critical(bool myTeam, int skillType, int idx, long val, int height)
     {
         if (val == 0) return false;
         else
@@ -4149,8 +4149,8 @@ public class BattleManager : MonoBehaviour
     private int curSkillMyUseCharacter = 0;
     private Skill curSkill;
 
-    private int[] preDamageArr = new int[8];
-    private int passiveCoroutineDamage;
+    private long[] preDamageArr = new long[8];
+    private long passiveCoroutineDamage;
     private IEnumerator battlePhase()
     {
         bool tutorial9BugFix = false;
@@ -5781,7 +5781,7 @@ public class BattleManager : MonoBehaviour
 
 
 
-    private void characterDamageMove(int idx, int damage, int skillOpt)
+    private void characterDamageMove(int idx, long damage, int skillOpt)
     {
         if (damage < 0)
         {
@@ -6062,7 +6062,7 @@ public class BattleManager : MonoBehaviour
         curPhase = 1;
         
     }
-    public void setEnemyCharacter(int placeIdx, int characterIdx)
+    public void setEnemyCharacter(long placeIdx, int characterIdx)
     {
         CharacterManager.Instance.emptyEnemyCharacter(placeIdx);
 

@@ -306,10 +306,10 @@ public class AdventureManager : MonoBehaviour
     }
 
 
-    public int getAtkMaxVal() { return atkMaxVal; }
-    public int getMagMaxVal() { return magMaxVal; }
-    public int getSpdMaxVal() { return spdMaxVal; }
-    public int getArmorMaxVal() { return armorMaxVal; }
+    public long getAtkMaxVal() { return atkMaxVal; }
+    public long getMagMaxVal() { return magMaxVal; }
+    public long getSpdMaxVal() { return spdMaxVal; }
+    public long getArmorMaxVal() { return armorMaxVal; }
     public void initMaxVal()
     {
         atkMaxVal = 99;

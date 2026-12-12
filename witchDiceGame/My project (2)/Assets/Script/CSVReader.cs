@@ -58,7 +58,7 @@ public class DestinyReader
     public int magAtk;
     public int Armor;
     public int Speed;
-    public int maxHp;
+    public long maxHp;
     public int shadow;
     public int BaseDiceNum0, BaseDiceNum1, BaseDiceNum2, BaseDiceNum3, BaseDiceNum4, BaseDiceNum5;
 

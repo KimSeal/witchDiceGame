@@ -102,7 +102,7 @@ public class FastFoot : Character
             packets.Add(new TakeSkillPacket(sendSkillPacket.targetIdx[0], this.getSpeed() + this.getPhyAtk(), 0));
             if (sendSkillPacket.targetIdx[0] >= 0 && sendSkillPacket.targetIdx[0] < 4)
             {
-                AdventureManager.Instance.addMoney(0, -1 * this.getSpeed());
+                AdventureManager.Instance.addMoney(0, (int)(-1 * this.getSpeed()));
             }
         }
         return packets;
@@ -240,7 +240,7 @@ public class BombHead : Character
         }
         else if (sendSkillPacket.useSkillIdx == 1)
         {//고블린의 두번째 스킬이 호출된 경우
-            int tempDamage = this.getHp() / 2 + this.getPhyAtk();
+            long tempDamage = this.getHp() / 2 + this.getPhyAtk();
             for (int i = 0; i < 4; i++)
             {
                 packets.Add(new TakeSkillPacket(i, tempDamage, 0));
@@ -636,8 +636,7 @@ public class Munk : Character
 
         if (idx == 1)
         {
-            Debug.Log(this.getArmor() + 1);
-            return this.getArmor() + 1;
+            return (int)(this.getArmor() + 1);
         }
         return 0;
     }
