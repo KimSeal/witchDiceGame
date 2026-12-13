@@ -215,13 +215,20 @@ public class CSVReader
                 //Debug.Log(values[j] + " : i check this");
                 System.Reflection.FieldInfo fieldInfo = typeof(T).GetField(header[j]);
                 //Debug.Log(header[j]);
-                //Debug.Log(fieldInfo.FieldType);
+                if (header[j] == "maxHp" && j<5)
+                {
+                    Debug.Log(fieldInfo.FieldType);
+                    Debug.Log(values[j]);
+                }
                 //Debug.Log(values[j]);
                 TypeConverter typeConverter = TypeDescriptor.GetConverter(fieldInfo.FieldType);
                 try {
                     fieldInfo.SetValue(entry, typeConverter.ConvertFrom(values[j]));
                 }
-                catch { Debug.Log(header[j]); Debug.Log(values[j]); }
+                catch { 
+                    fieldInfo.SetValue(entry, Convert.ToInt64(values[j]));
+                    Debug.Log(header[j]); Debug.Log(values[j]); 
+                }
             }
             //Debug.Log(i + " : " + entry);
             list.Add(entry);

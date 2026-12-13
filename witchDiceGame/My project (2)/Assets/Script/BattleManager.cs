@@ -827,6 +827,36 @@ public class BattleManager : MonoBehaviour
             if (opt == 1) enemyHpUIBackCover[characterIdx-4].GetComponent<Animator>().Play("ArmorBreak", -1, 0f);
         }
     }
+
+    public string hpToString(long hpVal)
+    {
+        if (hpVal > 1000000000000000000)
+        {
+            return (hpVal / 1000000000000000000).ToString() + "Qi";
+        }
+        else if (hpVal > 1000000000000000)
+        {
+            return (hpVal / 1000000000000000).ToString() + "Qa";
+        }
+        else if (hpVal > 1000000000000)
+        {
+            return (hpVal / 1000000000000).ToString() + "T";
+        }
+        else if (hpVal > 1000000000)
+        {
+            return (hpVal / 1000000000).ToString() + "B";
+        }
+        else if (hpVal > 1000000)
+        {
+            return (hpVal / 1000000).ToString() + "M";
+        }
+        else if (hpVal>1000)
+        {
+            return (hpVal / 1000).ToString() + "K";
+        }
+        return hpVal.ToString();
+    }
+
     public void updateHp()
     {
         //아이템 창 나오는 중에는 안보이게
@@ -839,7 +869,7 @@ public class BattleManager : MonoBehaviour
         {
             if (myCharacter[i] != null && myCharacter[i].getCurState() == 0)
             {
-                myHpUI[i].GetComponent<TextMeshPro>().text = myCharacter[i].getHp().ToString();
+                myHpUI[i].GetComponent<TextMeshPro>().text = hpToString(myCharacter[i].getHp());
                 if (myCharacter[i].getArmor() > 0)
                 {
                     if (myCharacter[i].getArmor() > 9) myHpUIBack[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/hpUI/spr_armor_full");
@@ -851,8 +881,8 @@ public class BattleManager : MonoBehaviour
                 }
                 else
                 {
-                    float hpTemp = (float)myCharacter[i].getMaxHp() * 0.2f;
-                    int hpTemp2 = (int)((float)myCharacter[i].getHp() / hpTemp);
+                    long hpTemp = myCharacter[i].getMaxHp() * 2;
+                    long hpTemp2 = myCharacter[i].getHp() * 10 / hpTemp;
                     if (hpTemp2 == 5) hpTemp2 = 4; 
                     myHpUIBack[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/hpUI/spr_hp_" + (hpTemp2 +1).ToString());
                 }
@@ -865,7 +895,7 @@ public class BattleManager : MonoBehaviour
 
             if (enemyCharacter[i] != null && enemyCharacter[i].getCurState() == 0)
             {
-                enemyHpUI[i].GetComponent<TextMeshPro>().text = enemyCharacter[i].getHp().ToString();
+                enemyHpUI[i].GetComponent<TextMeshPro>().text = hpToString(enemyCharacter[i].getHp());
                 if (enemyCharacter[i].getArmor() > 0)
                 {
                     if (enemyCharacter[i].getArmor() > 9) enemyHpUIBack[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/hpUI/spr_armor_full");
@@ -877,8 +907,8 @@ public class BattleManager : MonoBehaviour
                 }
                 else
                 {
-                    long hpTemp = enemyCharacter[i].getMaxHp() / 5;
-                    long hpTemp2 = (enemyCharacter[i].getHp() / hpTemp);
+                    long hpTemp = enemyCharacter[i].getMaxHp() * 2;
+                    long hpTemp2 = (enemyCharacter[i].getHp() * 10/ hpTemp);
                     if (hpTemp2 == 5) hpTemp2 = 4;
                     enemyHpUIBack[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/hpUI/spr_hp_" + (hpTemp2 + 1).ToString());
                 }
@@ -3456,8 +3486,8 @@ public class BattleManager : MonoBehaviour
                                                 val.ToString() //상단부에 적용될 text값 적기
                                             + "</size>";
         int textLen = 0;
-        int tempNum = 10;
-        while(true)
+        long tempNum = 10;
+        while(tempNum > 0)
         {
             textLen++;
             if (tempNum > val) break;
@@ -3504,6 +3534,7 @@ public class BattleManager : MonoBehaviour
                 }
             }
         }
+
         for (int takeSkillArrIdx = 0; takeSkillArrIdx < takeSkillPacketArr.Count; takeSkillArrIdx++)
         {
             for (int passiveItemIdx = 0; passiveItemIdx < 11; passiveItemIdx++)
@@ -3550,7 +3581,6 @@ public class BattleManager : MonoBehaviour
                         activeTime /= 1.5f;
                     }
                 }
-                
                 else if(updateLook == 1)
                 {
                     if (takeSkillPacketArr[takeSkillArrIdx].getSkillType() % 1000 == 0)
@@ -3559,7 +3589,11 @@ public class BattleManager : MonoBehaviour
                         passiveCoroutineDamage = takeSkillPacketArr[takeSkillArrIdx].getVal();
                     }
                 }
-                
+                else
+                {
+                    passiveCoroutineDamage = takeSkillPacketArr[takeSkillArrIdx].getVal();
+                }
+
             }
         }
         if(updateLook == 2)

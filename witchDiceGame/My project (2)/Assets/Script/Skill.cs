@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+
 public class SendSkillPacket //단일 공격에 대한 Packet이다.
 {
     public int useCharacterIdx; //스킬을 사용한 주체
@@ -53,7 +54,14 @@ public class TakeSkillPacket //각각이 공격 하나하나에 대한 Packet
     public TakeSkillPacket(int targetIdx, long val, int stateChange)
     {
         this.targetIdx = targetIdx;
-        this.val = val;
+
+        if (val < 99999999999999999L) {
+            this.val = val;
+        }
+        else
+        {
+            this.val = 99999999999999999L;
+        }
         this.stateChange = stateChange;
         this.skillType = 0;
         this.critical = false;
@@ -99,8 +107,42 @@ public class TakeSkillPacket //각각이 공격 하나하나에 대한 Packet
 
     public long getVal () { return val; }
     public int getStateChange() { return stateChange; }
-    public void addVal(int val) { this.val += val; }
-    public void mulVal(int val) { this.val *= val; }
+    public void addVal(int val) { 
+
+        if (this.val + val > 99999999999999999L)
+        {
+            this.val = 99999999999999999L;
+        }
+        else
+        {
+            if(this.val + val > this.val)
+            {
+                this.val += val;
+            }
+            else if(val > 0)
+            {
+                this.val = 99999999999999999L;
+            }
+        }
+    }
+    public void mulVal(int val) {
+
+        if (this.val * val > 99999999999999999L)
+        {
+            this.val = 99999999999999999L;
+        }
+        else
+        {
+            if (this.val * val > this.val)
+            {
+                this.val *= val;
+            }
+            else if (val > 0)
+            {
+                this.val = 99999999999999999;
+            }
+        }
+    }
     public void setStateChange(int val) { this.stateChange = val; }
     public bool getCritical() { return critical; }
     public void setCritical() { this.critical = true; }
