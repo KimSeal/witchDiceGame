@@ -748,7 +748,7 @@ public class upDownManager : MonoBehaviour
     [SerializeField]
     public Sprite[] townSprite = new Sprite[16];
     private string[] townName = {"Move To Desk", "Tower", "Home", "Library", "Town", "Kiln", "Observatory", "Hill",
-                                "Move To Map", "Archive", "???", "???","???", "???", "???", "Desk",};
+                                "Move To Map","Archive", "Pocket Mimic" ,"Hanger","Doll Pocket","Key", "Letter", "Desk",};
     
     public void hoverInUnderTownButton(int idx)
     {
@@ -958,11 +958,28 @@ public class upDownManager : MonoBehaviour
         {
             return true;
         }
-        if (idx == 10 && jsonDataManager.Instance.getChapterRead(2, 2) == 2)
+        if (idx == 10 && jsonDataManager.Instance.getChapterRead(1, 2) == 2)
         {
             return true;
         }
-
+        if (idx == 11 && jsonDataManager.Instance.getChapterRead(2, 2) == 2)
+        {
+            return true;
+        }
+        if (idx == 12 && jsonDataManager.Instance.getChapterRead(3, 2) == 2)
+        {
+            //return true;
+        }
+        if (idx == 13 && jsonDataManager.Instance.getChapterRead(4, 2) == 2)
+        {
+            //return true;
+        }
+        /*
+        if (idx == 14 && jsonDataManager.Instance.getChapterRead(4, 2) == 2)
+        {
+            return true;
+        }
+        */
 
         return false;
     }

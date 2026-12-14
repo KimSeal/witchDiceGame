@@ -278,6 +278,29 @@ public class TownManager : MonoBehaviour
             SoundManager_Sfx.Instance.playSound(70);
             CameraManager.Instance.updateInitPosition(new Vector3(-1000f, 0f, CameraManager.Instance.cameraPointZ()));
         }
+        if (i == 10)
+        {
+            if (!jsonDataManager.Instance.getMimicMeet())
+            {
+
+            }
+            MimicManager.Instance.enterMimic();
+            curTownIdx = 10;
+            SoundManager_Sfx.Instance.playSound(70);
+            CameraManager.Instance.updateInitPosition(new Vector3(-1500f, -1500f, CameraManager.Instance.cameraPointZ()));
+        }
+
+        if (i == 11)
+        {
+            if (!jsonDataManager.Instance.getHangerMeet())
+            {
+
+            }
+            HangerManager.Instance.enterHanger();
+            curTownIdx = 11;
+            SoundManager_Sfx.Instance.playSound(70);
+            CameraManager.Instance.updateInitPosition(new Vector3(-2000f, -1500f, CameraManager.Instance.cameraPointZ()));
+        }
 
         if (i == 15)
         {

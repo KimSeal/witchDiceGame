@@ -77,6 +77,8 @@ public class DestinyReader
     public int skill8;
     public int skill9;
     public int money;
+
+    public int Skin0, Skin1, Skin2, Skin3;
 }
 
 public class ItemReader

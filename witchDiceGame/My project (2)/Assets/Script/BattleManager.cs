@@ -196,6 +196,7 @@ public class BattleManager : MonoBehaviour
     [SerializeField] public GameObject[] resultEff = new GameObject[3];
     [SerializeField] public GameObject[] resultItemTypeObj = new GameObject[3];
     [SerializeField] private GameObject[] resultObjInit = new GameObject[12]; //obj_resultUI _board, _itemLogo, _itemName, _itemDesc + (number)
+    [SerializeField] private SpriteRenderer[] resultNewMark = new SpriteRenderer[3];
     private GameObject[,] resultObj = new GameObject[3, 4];
     public GameObject rerollButton;
     public GameObject itemNotGetButton;
@@ -4750,6 +4751,16 @@ public class BattleManager : MonoBehaviour
 
             resultObj[i, 1].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/itemSprite/" + typeArr[resultItem[i].getType()] + "ItemSprite/spr_item_" + typeArr[resultItem[i].getType()] + "_" + resultItem[i].getItemName());
             resultObj[i, 2].GetComponent<TextMeshPro>().text = resultItem[i].getItemName();
+            
+        if(jsonDataManager.Instance.getItemMeet(resultItem[i].getType(), resultItem[i].getIdx()) == 0)
+        {
+            resultNewMark[i].sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_newMark");
+        }
+        else
+        {
+            resultNewMark[i].sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
+        }
+
             if (typeArr2[resultItem[i].getType()] < 3){
                 resultObj[i, 3].GetComponent<TextMeshPro>().text = "<size=80>- " + TalkManager.Instance.getDesc(typeArr2[0]) + " -</size>" + "\n\n" + resultItem[i].getContent();
             }

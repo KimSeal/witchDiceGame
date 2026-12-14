@@ -2174,6 +2174,11 @@ public class AdventureManager : MonoBehaviour
                             }
                             else
                             {
+                                if(jsonDataManager.Instance.getItemMeet(resultItemArr[i, 0], resultItemArr[i, 1]) == 0)
+                                {
+                                    resultNewMark[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_newMark");
+                                }
+
                                 resultEff[i].GetComponent<Animator>().Play("passiveItemActtive_1");
                                 resultObjArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>(itemManager.Instance.getItemSprite(resultItemArr[i, 0], resultItemArr[i, 1]));
                             }
@@ -2286,6 +2291,12 @@ public class AdventureManager : MonoBehaviour
                             resultEff[i].GetComponent<Animator>().Play("passiveItemActtive_1");
                             clickAbleObjSet(resultObjArr[i], true, 1);
                             clickAbleObjSet(resultObjArr[i], true, 2);
+                            
+                            if (jsonDataManager.Instance.getItemMeet(resultItemArr[i, 0], resultItemArr[i, 1]) == 0)
+                            {
+                                resultNewMark[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_newMark");
+                            }
+
                             resultObjArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>(itemManager.Instance.getItemSprite(resultItemArr[i, 0], resultItemArr[i, 1]));
                         }
                     }

@@ -231,10 +231,17 @@ public class FoodStreetManager : MonoBehaviour
             ailBodyObj[0].GetComponent<BoxCollider2D>().enabled = true;
         }
 
-
+        if (jsonDataManager.Instance.getChapterRead(4, 0) == 0 &&
+            jsonDataManager.Instance.getChapterRead(2, 2) == 2) {
+            ailBodyObj[1].GetComponent<Animator>().Play("idle2");
+        }
+        else
+        {
+            ailBodyObj[1].GetComponent<Animator>().Play("idle");
+        }
 
         //about grin able
-        if(jsonDataManager.Instance.getChapterRead(4,2) == 2)
+        if (jsonDataManager.Instance.getChapterRead(4,2) == 2)
         {
             grinBodyObj.transform.position = grinPosition - new Vector3(100f,0f,0f);
         }
@@ -311,6 +318,14 @@ public class FoodStreetManager : MonoBehaviour
             teruNum += statArr[0, i];
         }
         ailFaceObj[1].GetComponent<Animator>().Play((ailNum).ToString());
+        if(jsonDataManager.Instance.getChapterRead(4, 0) == 0 &&
+            jsonDataManager.Instance.getChapterRead(2, 2) == 2)
+        {
+            if (ailNum == 0) ailFaceObj[1].GetComponent<Animator>().Play("onlyMouse0");
+            else ailFaceObj[1].GetComponent<Animator>().Play("onlyMouse1");
+            
+        }
+
         if (jsonDataManager.Instance.getCharacterSelect(0) != 0)
         {
             ailFaceObj[0].GetComponent<Animator>().Play(teruNum.ToString());

@@ -38,17 +38,37 @@ public class CharacterManager : MonoBehaviour
     public List<DestinyReader> destinyReaderList = new List<DestinyReader>();
     public List<SkillReader> skillReaderList = new List<SkillReader>();
 
+    public List<int> skinHaveList = new List<int>();
+    public List<int> skinHaveList_enemy = new List<int>();
+
     // Start is called before the first frame update
     [SerializeField]
     public RuntimeAnimatorController[] pixelMyAnimator = new RuntimeAnimatorController[100];
     public RuntimeAnimatorController[] pixelEnemyAnimator = new RuntimeAnimatorController[100];
     public RuntimeAnimatorController[] pixelSkinMyAnimator = new RuntimeAnimatorController[100];
+    public RuntimeAnimatorController[] pixelSkinEnemyAnimator = new RuntimeAnimatorController[100];
     public RuntimeAnimatorController[] flutterOriginAnimator = new RuntimeAnimatorController[5];
     public RuntimeAnimatorController[] graceOriginAnimator = new RuntimeAnimatorController[5];
     public RuntimeAnimatorController[] ailOriginAnimator = new RuntimeAnimatorController[5];
     public RuntimeAnimatorController[] odiOriginAnimator = new RuntimeAnimatorController[5];
 
     public RuntimeAnimatorController[] endingOriginAnimator = new RuntimeAnimatorController[5];
+
+    public int getSkinHaveListLen()
+    {
+        return skinHaveList.Count;
+    }
+    public int getSkinHaveListEnemyLen() { return skinHaveList_enemy.Count; }
+    public int getCharacterFromIdx(int idx)
+    {
+        if (skinHaveList.Count > idx) return skinHaveList[idx]; 
+        return -1;
+    }
+    public int getCharacterEnemyFromIdx(int idx)
+    {
+        if (skinHaveList_enemy.Count > idx) return skinHaveList_enemy[idx];
+        return -1;
+    }
 
     public Character makeCurCharacter(int idx) // 0 : 동료 1 : 주인공
     {
@@ -82,17 +102,37 @@ public class CharacterManager : MonoBehaviour
         return skillList[idx];//skillList[idx].Command[jsonDataManager.Instance.getLanguage()];
     }
 
+    public Sprite getFaceImageByDestiny(int idx)
+    {
+        return Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + destinyList[idx].Name + "_face");
+    }
+
+    public RuntimeAnimatorController getSkinMyAnimator(int idx)
+    {
+        return pixelSkinMyAnimator[idx];
+    }
+    public RuntimeAnimatorController getSkinEnemyAnimator(int idx)
+    {
+        return pixelSkinEnemyAnimator[idx];
+    }
+    public RuntimeAnimatorController getMyAnimator(int idx) {
+        return pixelMyAnimator[idx];
+    }
+
     public RuntimeAnimatorController getPixelAnimator(int destinyIdx)
     {
         if (destinyIdx > 10000) //enemy case
         {
+            if (jsonDataManager.Instance.getSkinIdx(destinyIdx - 10001) >= 0)
+            {
+                return pixelSkinEnemyAnimator[jsonDataManager.Instance.getSkinIdx(destinyIdx - 10001)];
+            }
             return pixelEnemyAnimator[destinyIdx - 10001];
         }
-        if(destinyIdx == 1)
-        {
-            return pixelSkinMyAnimator[0]; 
-        }
 
+        if(jsonDataManager.Instance.getSkinIdx(destinyIdx) >= 0){
+            return pixelSkinMyAnimator[jsonDataManager.Instance.getSkinIdx(destinyIdx)]; 
+        }
         //my case
         return pixelMyAnimator[destinyIdx];
     }
@@ -125,7 +165,7 @@ public class CharacterManager : MonoBehaviour
             skillList.Add(new Skill(skillReaderList[i]) );
         }
 
-        for (int i=0;i < destinyReaderList.Count;i++)
+        for (int i = 0; i < destinyReaderList.Count; i++)
         {
             skillArr[0] = skillList[destinyReaderList[i].skill0];
             skillArr[1] = skillList[destinyReaderList[i].skill1];
@@ -138,8 +178,21 @@ public class CharacterManager : MonoBehaviour
             skillArr[8] = skillList[destinyReaderList[i].skill8];
             skillArr[9] = skillList[destinyReaderList[i].skill9];
 
-            if(destinyReaderList[i].DestinyIdx <= 10000 && destinyReaderList[i].DestinyIdx >= 0 ) destinyList.Add(new Destiny(destinyReaderList[i], skillArr));
-            else if (destinyReaderList[i].DestinyIdx > 10000) destinyList_monster.Add(new Destiny(destinyReaderList[i], skillArr));
+            if (destinyReaderList[i].DestinyIdx <= 10000 && destinyReaderList[i].DestinyIdx >= 0)
+            {
+                destinyList.Add(new Destiny(destinyReaderList[i], skillArr));
+                if(destinyReaderList[i].Skin0 >= 0)
+                {
+                    skinHaveList.Add(destinyReaderList[i].DestinyIdx);
+                }
+            }
+            else if (destinyReaderList[i].DestinyIdx > 10000) {
+                destinyList_monster.Add(new Destiny(destinyReaderList[i], skillArr));
+                if (destinyReaderList[i].Skin0 >= 0)
+                {
+                    skinHaveList_enemy.Add(destinyReaderList[i].DestinyIdx);
+                }
+            }
         }
 
 
@@ -358,7 +411,6 @@ public class CharacterManager : MonoBehaviour
             {
                 case 0:
                     character = new Yongsa(0, destinyList[characterIdx]); break;
-
                 case 1:
                     character = new LemGol(0, destinyList[characterIdx]); break;
                 case 2:

@@ -192,9 +192,18 @@ public class LibraryManager : MonoBehaviour
             //CharacterManager.Instance.setCharacter_destinyBase(ref curCharacterInfo[idx], jsonDataManager.Instance.getCharacterSelect(idx));
             //if (idx == 1) FoodStreetManager.Instance.upgradeInitStat(ref curCharacterInfo[idx]);
 
-            if (curCharacterSelectIdx[idx] == 0 && idx == 1)
+            if (curCharacterSelectIdx[idx] == 0 && idx == 1 && jsonDataManager.Instance.getSkinIdx(0) == -1)
             {
-                if (jsonDataManager.Instance.getChapterRead(1, 2) == 2)
+                if (jsonDataManager.Instance.getChapterRead(4, 0) == 0 && // ail sad
+                    jsonDataManager.Instance.getChapterRead(2, 2) == 2)
+                {
+                    curCharacter[idx].GetComponent<Animator>().Play("librarySad");
+                }
+                else if (jsonDataManager.Instance.getChapterRead(3, 2) == 2) //ail do not afraid
+                {
+                    curCharacter[idx].GetComponent<Animator>().Play("Idle");
+                }
+                else if (jsonDataManager.Instance.getChapterRead(1, 2) == 2)
                 {
                     curCharacter[idx].GetComponent<Animator>().Play("library");
                 }
@@ -260,9 +269,19 @@ public class LibraryManager : MonoBehaviour
                 //CharacterManager.Instance.setCharacter_destinyBase(ref curCharacterInfo[idx], jsonDataManager.Instance.getCharacterSelect(idx));
                 //if (idx == 1) FoodStreetManager.Instance.upgradeInitStat(ref curCharacterInfo[idx]);
 
-                if (curCharacterSelectIdx[idx] == 0 && idx == 1)
+                if (curCharacterSelectIdx[idx] == 0 && idx == 1 && jsonDataManager.Instance.getSkinIdx(0) == -1)
                 {
-                    if (jsonDataManager.Instance.getChapterRead(1, 2) == 2) {
+                    if (jsonDataManager.Instance.getChapterRead(4, 0) == 0 && // ail sad
+                   jsonDataManager.Instance.getChapterRead(2, 2) == 2)
+                    {
+                        curCharacter[idx].GetComponent<Animator>().Play("librarySad");
+                    }
+                    else if (jsonDataManager.Instance.getChapterRead(3, 2) == 2) //ail do not afraid
+                    {
+                        curCharacter[idx].GetComponent<Animator>().Play("Idle");
+                    }
+                    else if (jsonDataManager.Instance.getChapterRead(1, 2) == 2)
+                    {
                         curCharacter[idx].GetComponent<Animator>().Play("library");
                     }
                     else if (jsonDataManager.Instance.getChapterRead(0, 2) == 2)
@@ -312,15 +331,25 @@ public class LibraryManager : MonoBehaviour
                     //CharacterManager.Instance.setCharacter_destinyBase(ref curCharacterInfo[idx], jsonDataManager.Instance.getCharacterSelect(idx));
                     //if (idx == 1) FoodStreetManager.Instance.upgradeInitStat(ref curCharacterInfo[idx]);
 
-                    if (jsonDataManager.Instance.getChapterRead(1, 2) == 2)
-                    {
-                        curCharacter[idx].GetComponent<Animator>().Play("library");
+                    if (jsonDataManager.Instance.getSkinIdx(0) == -1) {
+                        if (jsonDataManager.Instance.getChapterRead(4, 0) == 0 && // ail sad
+                       jsonDataManager.Instance.getChapterRead(2, 2) == 2)
+                        {
+                            curCharacter[idx].GetComponent<Animator>().Play("librarySad");
+                        }
+                        else if (jsonDataManager.Instance.getChapterRead(3, 2) == 2) //ail do not afraid
+                        {
+                            curCharacter[idx].GetComponent<Animator>().Play("Idle");
+                        }
+                        else if (jsonDataManager.Instance.getChapterRead(1, 2) == 2)
+                        {
+                            curCharacter[idx].GetComponent<Animator>().Play("library");
+                        }
+                        else if (jsonDataManager.Instance.getChapterRead(0, 2) == 2)
+                        {
+                            curCharacter[idx].GetComponent<Animator>().Play("right");
+                        }
                     }
-                    else if (jsonDataManager.Instance.getChapterRead(0, 2) == 2)
-                    {
-                        curCharacter[idx].GetComponent<Animator>().Play("right");
-                    }
-
                     hoverInCurCharacter(idx);
                 }
             }

@@ -41,6 +41,44 @@ public class jsonDataManager : MonoBehaviour
     public Sprite[] languageSelectButtonImage = new Sprite[2];
     public TextMeshProUGUI languageSelectDescText;
     public TextMeshProUGUI[] languageSelectButtonText = new TextMeshProUGUI[4];
+
+    public int getSkinIdx(int idx)
+    {
+        return playerPlayData.getCharacterSkin(idx);
+    }
+    public void setSkinIdx(int idx, int val)
+    {
+        playerPlayData.setCharacterSkin(idx, val);
+        SavePlayerDataToJson();
+    }
+    public int getEnemySkinIdx(int idx)
+    {
+        return playerPlayData.getCharacterEnemySkin(idx);
+    }
+    public void setEnemySkinIdx(int idx, int val)
+    {
+        playerPlayData.setCharacterEnemySkin(idx, val);
+        SavePlayerDataToJson();
+    }
+    public bool getMimicMeet() { return playerPlayData.getMimicMeet(); }
+    public void setMimicMeet(bool input) { playerPlayData.setMimicMeet(input); SavePlayerDataToJson(); }
+    public int getItemMeet(int type, int idx) { return playerPlayData.getItemMeet(type, idx); }
+    public void setItemMeet(int type, int idx) {
+        if (playerPlayData.getItemMeet(type, idx) == 0)
+        {
+            playerPlayData.setItemMeet(type, idx, 1);
+            SavePlayerDataToJson();
+        }
+    }
+    public void readItemMeet(int type, int idx)
+    {
+        if (playerPlayData.getItemMeet(type, idx) == 1)
+        {
+            playerPlayData.setItemMeet(type, idx, 2);
+            SavePlayerDataToJson();
+        }
+    }
+
     public float getHardModeSelect_Destiny(int idx)
     {
         return playerPlayData.getHardModeSelect_Destiny(idx);
@@ -616,6 +654,9 @@ public class jsonDataManager : MonoBehaviour
         public bool[] witchPower = new bool[100];
         public bool[] playCharacterAble = new bool[100];
         public int[] playCharacterToken = new int[100];
+        public int[] characterSkin = new int[100];
+        public int[] characterSkinEnemy = new int[1000];
+
         public bool[] stageWatched = new bool[100];
         public bool downGradeRevive = false;
         public bool tutorialRevive = false;
@@ -669,6 +710,56 @@ public class jsonDataManager : MonoBehaviour
 
         public float[] hardModeSelect_Destiny = { 0f, 25f, 0f, 66f };
 
+        public int[] itemMeet0 = new int[1000];
+        public int[] itemMeet1 = new int[1000];
+        public int[] itemMeet2 = new int[1000];
+        public int[] itemMeet3 = new int[1000];
+        public int[] itemMeet4 = new int[1000];
+        public int[] itemMeet5 = new int[1000];
+        public int[] itemMeet6 = new int[1000];
+        public int[] itemMeet7 = new int[1000];
+        public bool mimicMeet = false;
+        public int getCharacterSkin(int idx)
+        {
+            return characterSkin[idx];
+        }
+        public void setCharacterSkin(int idx, int val)
+        {
+            characterSkin[idx] = val;
+        }
+        public int getCharacterEnemySkin(int idx)
+        {
+            return characterSkinEnemy[idx];
+        }
+        public void setCharacterEnemySkin(int idx, int val)
+        {
+            characterSkinEnemy[idx] = val;
+        }
+        public bool getMimicMeet() { return mimicMeet; }
+        public void setMimicMeet(bool input) { mimicMeet = input; }
+        public int getItemMeet(int type, int idx)
+        {
+            if (type == 0) return itemMeet0[idx];
+            if (type == 1) return itemMeet1[idx];
+            if (type == 2) return itemMeet2[idx];
+            if (type == 3) return itemMeet3[idx];
+            if (type == 4) return itemMeet4[idx];
+            if (type == 5) return itemMeet5[idx];
+            if (type == 6) return itemMeet6[idx];
+            if (type == 7) return itemMeet7[idx];
+            return 0;
+        }
+        public void setItemMeet(int type, int idx, int val)
+        {
+            if (type == 0) itemMeet0[idx] = val;
+            if (type == 1) itemMeet1[idx] = val;
+            if (type == 2) itemMeet2[idx] = val;
+            if (type == 3) itemMeet3[idx] = val;
+            if (type == 4) itemMeet4[idx] = val;
+            if (type == 5) itemMeet5[idx] = val;
+            if (type == 6) itemMeet6[idx] = val;
+            if (type == 7) itemMeet7[idx] = val;
+        }
         public float getHardModeSelect_Destiny(int idx)
         {
             return hardModeSelect_Destiny[idx];
@@ -817,6 +908,15 @@ public class jsonDataManager : MonoBehaviour
             {
                 playCharacterAble[i] = false;
                 playCharacterToken[i] = 0;
+                
+            }
+            for (int i=0;i<characterSkin.Length;i++)
+            {
+                characterSkin[i] = -1;
+            }
+            for (int i=0;i<characterSkinEnemy.Length;i++)
+            {
+                characterSkinEnemy[i] = -1;
             }
             for (int i = 0; i < stageWatched.GetLength(0); i++)
             {
@@ -904,6 +1004,13 @@ public class jsonDataManager : MonoBehaviour
             setHardModeSelect_Destiny(1, 0);
             setHardModeSelect_Destiny(3, 25f);
             setHardModeSelect_Destiny(2, 66f);
+
+            for (int i=0;i<1000;i++)
+            {
+                itemMeet0[i] = 0; itemMeet1[i] = 0; itemMeet2[i] = 0; itemMeet3[i] = 0;
+                itemMeet4[i] = 0; itemMeet5[i] = 0; itemMeet6[i] = 0; itemMeet7[i] = 0;
+            }
+            mimicMeet = false;
         }
         public PlayerPlayData(PlayerPlayData playerPlayerData)
         {
@@ -1004,6 +1111,27 @@ public class jsonDataManager : MonoBehaviour
             for (int i=0;i<hardModeSelect_Destiny.Length;i++)
             {
                 setHardModeSelect_Destiny(i, playerPlayerData.getHardModeSelect_Destiny(i));
+            }
+            for (int i = 0; i < 1000; i++)
+            {
+                itemMeet0[i] = playerPlayerData.getItemMeet(0,i);
+                itemMeet1[i] = playerPlayerData.getItemMeet(1, i);
+                itemMeet2[i] = playerPlayerData.getItemMeet(2, i);
+                itemMeet3[i] = playerPlayerData.getItemMeet(3, i);
+                itemMeet4[i] = playerPlayerData.getItemMeet(4, i);
+                itemMeet5[i] = playerPlayerData.getItemMeet(5, i);
+                itemMeet6[i] = playerPlayerData.getItemMeet(6, i);
+                itemMeet7[i] = playerPlayerData.getItemMeet(7, i);
+            }
+            mimicMeet = playerPlayerData.mimicMeet;
+
+            for (int i = 0; i < characterSkin.Length; i++)
+            {
+                characterSkin[i] = playerPlayerData.characterSkin[i];
+            }
+            for (int i = 0; i < characterSkinEnemy.Length; i++)
+            {
+                characterSkinEnemy[i] = playerPlayerData.characterSkinEnemy[i];
             }
         }
         public bool getTalkIdxOnOff()

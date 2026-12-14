@@ -193,6 +193,14 @@ public class itemManager : MonoBehaviour
     {
         return curSelectItemType;
     }
+    public string getItemName(int type, int idx)
+    {
+        return itemList[type][idx].getItemName();
+    }
+    public string getItemContent(int type, int idx)
+    {
+        return itemList[type][idx].getContent();
+    }
     public void hoverInItem(int idx)
     {
         if (idx == 11) {
@@ -273,7 +281,9 @@ public class itemManager : MonoBehaviour
         upDownManager.Instance.activePassiveItem(emptyIdx, -1);
         upDownManager.Instance.clickItemTypeButton(type);
         updateInventory();
-        
+
+        jsonDataManager.Instance.setItemMeet(originType, idx);
+
         return 0;
     }
 

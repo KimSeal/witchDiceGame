@@ -17,6 +17,8 @@ public class Destiny
     //1-6 일반 값. 7 홀수 8 짝수 9 아무 값이나
     //private int[,] needDice = new int[10,4];
 
+    public int[] skinArr = new int[4];
+
     public Destiny(Destiny destiny)
     {
         this.DestinyIdx = destiny.DestinyIdx;
@@ -42,6 +44,9 @@ public class Destiny
         for (int i=0;i<baseDiceNum.Length;i++)
         {
             baseDiceNum[i] = destiny.baseDiceNum[i];
+        }
+        for (int i=0;i<4;i++) {
+            skinArr[i] = destiny.skinArr[i];
         }
     }
 
@@ -74,6 +79,11 @@ public class Destiny
         skillMotion[0] = destinyReader.skillMotion0;
         skillMotion[1] = destinyReader.skillMotion1;
         this.money = destinyReader.money;
+
+        this.skinArr[0] = destinyReader.Skin0;
+        this.skinArr[1] = destinyReader.Skin1;
+        this.skinArr[2] = destinyReader.Skin2;
+        this.skinArr[3] = destinyReader.Skin3;
         //diceToArr();
     }
     public long getArmor()
