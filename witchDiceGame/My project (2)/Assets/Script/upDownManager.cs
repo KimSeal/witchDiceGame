@@ -753,7 +753,7 @@ public class upDownManager : MonoBehaviour
     public void hoverInUnderTownButton(int idx)
     {
         underSkillDescActive(false);
-        if (townCondition(idx + TownManager.Instance.getAnotherTown() * 8)) // chapter1 clear
+        if (TownManager.Instance.townCondition(idx + TownManager.Instance.getAnotherTown() * 8)) // chapter1 clear
         {
             TownManager.Instance.hoverInUIBtn(idx + TownManager.Instance.getAnotherTown() * 8);
             skillDescUpdate("none", 0, 0, 0, 0, townName[TownManager.Instance.getAnotherTown() * 8 + idx], TalkManager.Instance.getDesc(30 + ( TownManager.Instance.getAnotherTown() * 252) + idx));
@@ -774,7 +774,7 @@ public class upDownManager : MonoBehaviour
     {
         underSkillDescActive(true);
         for (int i = 0; i < underTownButton.Length; i++) {
-            if (townCondition(i + TownManager.Instance.getAnotherTown() * 8))
+            if (TownManager.Instance.townCondition(i + TownManager.Instance.getAnotherTown() * 8))
             {
                 underTownButton[i].GetComponent<Image>().sprite = townSprite[i + TownManager.Instance.getAnotherTown() * 8];
             }
@@ -929,66 +929,13 @@ public class upDownManager : MonoBehaviour
         }
     }
 
-    public bool townCondition(int idx)
-    {
-        if ((idx == 0 || idx == 8 || idx == 15)&& jsonDataManager.Instance.getChapterRead(0, 2) == 2)
-        { // another place point, another hill
-            return true;
-        }
-        if (idx == 1 || idx == 2 || idx == 7) { // tower, home, hill
-            return true;
-        }
-        if (idx == 3 && jsonDataManager.Instance.getChapterRead(0, 2) == 2) { // library
-            return true;
-        }
-        if (idx == 4 && jsonDataManager.Instance.getChapterRead(1,2) == 2) // town
-        {
-            return true;
-        }
-        if (idx == 5 && jsonDataManager.Instance.getChapterRead(2, 2) == 2) // diceChange
-        {
-            return true;
-        }
-        if (idx == 6 && jsonDataManager.Instance.getChapterRead(3, 2) == 2) // skillAd
-        {
-            return true;
-        }
-
-        if (idx == 9 && jsonDataManager.Instance.getChapterRead(0, 2) == 2)
-        {
-            return true;
-        }
-        if (idx == 10 && jsonDataManager.Instance.getChapterRead(1, 2) == 2)
-        {
-            return true;
-        }
-        if (idx == 11 && jsonDataManager.Instance.getChapterRead(2, 2) == 2)
-        {
-            return true;
-        }
-        if (idx == 12 && jsonDataManager.Instance.getChapterRead(3, 2) == 2)
-        {
-            //return true;
-        }
-        if (idx == 13 && jsonDataManager.Instance.getChapterRead(4, 2) == 2)
-        {
-            //return true;
-        }
-        /*
-        if (idx == 14 && jsonDataManager.Instance.getChapterRead(4, 2) == 2)
-        {
-            return true;
-        }
-        */
-
-        return false;
-    }
+   
     public void clickUnderTownButton(int idx)
     {
         if (TownManager.Instance.getAnotherTown() == 1) idx += 8;
 
         clickUpperItemTypeInit(false);
-        if (townCondition(idx))
+        if (TownManager.Instance.townCondition(idx))
         {
             if (idx != 0 && idx != 8) curTownIdx = idx;
             else curTownIdx = 7 + (idx / 8);

@@ -39,6 +39,8 @@ public class skillUpgradeManager : MonoBehaviour
     public GameObject rerollButton;
     public GameObject cancleButton;
     public Sprite[] cancleButtonSprite = new Sprite[3];
+    public SpriteRenderer newDiceBack;
+    public Sprite[] newDiceBackSprite = new Sprite[2];
 
     public GameObject[] characterButton = new GameObject[2];
     public GameObject[] characterArrow = new GameObject[2];
@@ -374,6 +376,33 @@ public class skillUpgradeManager : MonoBehaviour
             curSkill = jsonDataManager.Instance.getUpgradeSkillIdx(curCharacter);
             characterButton[0].GetComponent<BoxCollider2D>().enabled = true;
             characterButton[0].GetComponent<SpriteRenderer>().enabled = true;
+        }
+
+        if (jsonDataManager.Instance.getChapterRead(4, 2) != 2)
+        {
+            for (int i=0;i<4;i++)
+            {
+                newDiceButtonArr[i].GetComponent<BoxCollider2D>().enabled = false;
+                newDiceButtonArr[i].GetComponent<SpriteRenderer>().enabled = false;
+            }
+            rerollButton.GetComponent<CircleCollider2D>().enabled = false;
+            rerollButton.GetComponent<SpriteRenderer>().enabled = false;
+            cancleButton.GetComponent<CircleCollider2D>().enabled = false;
+            cancleButton.GetComponent<SpriteRenderer>().enabled = false;
+            newDiceBack.sprite = newDiceBackSprite[0];
+        }
+        else
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                newDiceButtonArr[i].GetComponent<BoxCollider2D>().enabled = true;
+                newDiceButtonArr[i].GetComponent<SpriteRenderer>().enabled = true;
+            }
+            rerollButton.GetComponent<CircleCollider2D>().enabled = true;
+            rerollButton.GetComponent<SpriteRenderer>().enabled = true;
+            cancleButton.GetComponent<CircleCollider2D>().enabled = true;
+            cancleButton.GetComponent<SpriteRenderer>().enabled = true;
+            newDiceBack.sprite = newDiceBackSprite[1];
         }
         
         hoverOutSkillButton();

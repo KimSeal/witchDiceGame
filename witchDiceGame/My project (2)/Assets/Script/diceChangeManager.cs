@@ -131,6 +131,7 @@ public class diceChangeManager : MonoBehaviour
     {
         diceChangeUpButton[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
         diceChangeDownButton[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+        hoverOutDiceButton();
         ToolBarManager.Instance.toolBarOnOff(0);
     }
     public void clickUpDownButton(int idx)
@@ -197,6 +198,7 @@ public class diceChangeManager : MonoBehaviour
         }
         jsonDataManager.Instance.SavePlayerDataToJson();
         diceChangeAnim[idx % 10].Play("Fire", -1, 0f);
+        diceChangeButton[idx % 10].GetComponent<hoverRotate>().shakeStart();
         fireObj.GetComponent<Animator>().Play("Hit", -1, 0f);
         characterObj[curCharacter].GetComponent<Animator>().Play("Hit", -1, 0f);
 

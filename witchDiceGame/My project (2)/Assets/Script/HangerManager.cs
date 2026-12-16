@@ -66,7 +66,8 @@ public class HangerManager : MonoBehaviour
     }
     public void clickCharacter(int idx)
     {
-        if (CharacterManager.Instance.getCharacterFromIdx(idx + curCharacterBigIdx * 9) == -1) {
+        if (CharacterManager.Instance.getCharacterFromIdx(idx + curCharacterBigIdx * 9) == -1 ||
+        !characterAble(CharacterManager.Instance.getCharacterFromIdx(idx + curCharacterBigIdx * 9))) {
             return;
         }
         curCharacterIdx = idx + curCharacterBigIdx * 9;
@@ -75,7 +76,17 @@ public class HangerManager : MonoBehaviour
     }
     public bool characterAble(int i)
     {
+        if (i < 0) return false;
         if (jsonDataManager.Instance.getPlayerCharacterAble(i)) return true;
+        return false;
+    }
+
+    public bool skinAble(int i)
+    {
+        if (i == 0)
+        {
+            return true;
+        }
         return false;
     }
 
@@ -97,6 +108,9 @@ public class HangerManager : MonoBehaviour
             {
                 characterButton[i].GetComponent<SpriteRenderer>().sprite = lockSprite[1];
             }
+
+            characterOutline[i].sprite = outlineSprite[0];
+            if (curCharacterIdx == curCharacterBigIdx * 9 + i) { characterOutline[i].sprite = outlineSprite[1]; }
         }
     }
 
@@ -110,21 +124,23 @@ public class HangerManager : MonoBehaviour
                 break;
             } 
         }
-        Debug.Log("skinNum : " + skinNum.ToString());
         this.GetComponent<SpriteRenderer>().sprite = backSprite[skinNum - 1];
         int curSelectIdx = 0;
         curSkinArrow.transform.position = new Vector3(-2102f, -1490f, 0f);
         for (int i = 0; i < skinButton.Length; i++)
         {
+            
+
             if (i == 0)
             {
                 skinButton[i].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getMyAnimator(curDestinyIdx);
                 if (jsonDataManager.Instance.getSkinIdx(curDestinyIdx) == -1) {
-                    skinButton[i].GetComponent<Animator>().Play("Idle");
+                    skinSmoke[i].Play("Smoke", -1, 0f);
+                    skinButton[i].GetComponent<Animator>().Play("Idle", -1, 0f);
                 }   //선택된 경우.
                 else {
-                    skinSmoke[i].Play("Smoke", -1, 0f);
-                    skinButton[i].GetComponent<Animator>().Play("Dead_0");
+                    
+                    skinButton[i].GetComponent<Animator>().Play("Dead_0", -1, 0f);
                 }   //선택받지 못한 경우.
             }
             else
@@ -132,19 +148,24 @@ public class HangerManager : MonoBehaviour
                 if (i > skinNum)
                 {
                     skinButton[i].GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/animator_noneCharacter");
+                    skinButton[i].GetComponent<Animator>().Play("Dead_0", -1, 0f);
                 }
                 else
                 {
                     skinButton[i].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getSkinMyAnimator(CharacterManager.Instance.getDestiny(curDestinyIdx).skinArr[i - 1]);
-                    if (CharacterManager.Instance.getDestiny(curDestinyIdx).skinArr[i - 1] != -1 &&
+                    if (!skinAble(CharacterManager.Instance.getDestiny(curDestinyIdx).skinArr[i - 1]))
+                    {
+                        skinButton[i].GetComponent<Animator>().Play("Dead_0", -1, 0f);
+                    }
+                    else if (CharacterManager.Instance.getDestiny(curDestinyIdx).skinArr[i - 1] != -1 &&
                         CharacterManager.Instance.getDestiny(curDestinyIdx).skinArr[i - 1] == jsonDataManager.Instance.getSkinIdx(curDestinyIdx))
                     {
+                        skinSmoke[i].Play("Smoke", -1, 0f);
                         curSelectIdx = i;   //선택된 경우
-                        skinButton[i].GetComponent<Animator>().Play("Idle");
+                        skinButton[i].GetComponent<Animator>().Play("Idle", -1, 0f);
                     }
                     else //선택되지 않은 경우
                     {
-                        skinSmoke[i].Play("Smoke", -1, 0f);
                         skinButton[i].GetComponent<Animator>().Play("Dead_0");
                     }
                 }
@@ -168,13 +189,18 @@ public class HangerManager : MonoBehaviour
     }
     public void clickSkin(int idx)
     {
+        int curDestinyIdx = CharacterManager.Instance.getCharacterFromIdx(curCharacterIdx);
+        if (idx > 0 && !skinAble(CharacterManager.Instance.getDestiny(curDestinyIdx).skinArr[idx - 1]))
+        {
+            return;
+        }
+
         if (idx > 0)
         {
             if (CharacterManager.Instance.getDestiny(CharacterManager.Instance.getCharacterFromIdx(curCharacterIdx)).skinArr[idx - 1] == -1)
             {
                 return;
             }
-
             jsonDataManager.Instance.setSkinIdx(
                 CharacterManager.Instance.getCharacterFromIdx(curCharacterIdx),
                  CharacterManager.Instance.getDestiny(CharacterManager.Instance.getCharacterFromIdx(curCharacterIdx)).skinArr[idx - 1]);
@@ -210,6 +236,7 @@ public class HangerManager : MonoBehaviour
             curCharacterBigIdx = 0;
         }
         updateFace();
+        for (int i = 0; i < 9; i++) characterButton[i].GetComponent<hoverRotate>().shakeStart();
 
     }
     public void hoverInSkinArrow(int idx)

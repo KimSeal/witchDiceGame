@@ -220,24 +220,24 @@ public class FoodStreetManager : MonoBehaviour
         //about teru able
         if (jsonDataManager.Instance.getChapterRead(2, 1) == 0 || jsonDataManager.Instance.getCharacterSelect(0) == 0)
         {
-            ailBodyObj[0].GetComponent<Animator>().Play("Empty");
-            ailFaceObj[0].GetComponent<Animator>().Play("Empty");
+            ailBodyObj[0].GetComponent<Animator>().Play("Empty", -1, 0f);
+            ailFaceObj[0].GetComponent<Animator>().Play("Empty", -1, 0f);
             ailBodyObj[0].GetComponent<BoxCollider2D>().enabled = false;
         }
         else
         {
-            ailBodyObj[0].GetComponent<Animator>().Play("Idle");
-            ailFaceObj[0].GetComponent<Animator>().Play("0");
+            ailBodyObj[0].GetComponent<Animator>().Play("Idle", -1, 0f);
+            ailFaceObj[0].GetComponent<Animator>().Play("0", -1, 0f);
             ailBodyObj[0].GetComponent<BoxCollider2D>().enabled = true;
         }
 
         if (jsonDataManager.Instance.getChapterRead(4, 0) == 0 &&
             jsonDataManager.Instance.getChapterRead(2, 2) == 2) {
-            ailBodyObj[1].GetComponent<Animator>().Play("idle2");
+            ailBodyObj[1].GetComponent<Animator>().Play("idle2", -1, 0f);
         }
         else
         {
-            ailBodyObj[1].GetComponent<Animator>().Play("idle");
+            ailBodyObj[1].GetComponent<Animator>().Play("idle", -1, 0f);
         }
 
         //about grin able
@@ -307,8 +307,8 @@ public class FoodStreetManager : MonoBehaviour
             else if (i == 2) statText[i].GetComponent<TextMeshPro>().text = ailCharacter.getMagAtk() + "(+" + statArr[curCharacterIdx, i].ToString() + ")";
             else if (i == 3) statText[i].GetComponent<TextMeshPro>().text = ailCharacter.getSpeed() + "(+" + statArr[curCharacterIdx, i].ToString() + ")";
 
-            if(statArr[curCharacterIdx, i] == 0) upgradeAnim[i].GetComponent<Animator>().Play("0_2");
-            else upgradeAnim[i].GetComponent<Animator>().Play("Empty");
+            if(statArr[curCharacterIdx, i] == 0) upgradeAnim[i].GetComponent<Animator>().Play("0_2", -1, 0f);
+            else upgradeAnim[i].GetComponent<Animator>().Play("Empty", -1, 0f);
         }
         int ailNum = 0;
         int teruNum = 0;
@@ -317,20 +317,21 @@ public class FoodStreetManager : MonoBehaviour
             ailNum += statArr[1, i];
             teruNum += statArr[0, i];
         }
-        ailFaceObj[1].GetComponent<Animator>().Play((ailNum).ToString());
+        ailFaceObj[1].GetComponent<Animator>().Play((ailNum).ToString(), -1, 0f);
         if(jsonDataManager.Instance.getChapterRead(4, 0) == 0 &&
             jsonDataManager.Instance.getChapterRead(2, 2) == 2)
         {
-            if (ailNum == 0) ailFaceObj[1].GetComponent<Animator>().Play("onlyMouse0");
-            else ailFaceObj[1].GetComponent<Animator>().Play("onlyMouse1");
+            if (ailNum == 0) ailFaceObj[1].GetComponent<Animator>().Play("onlyMouse0", -1, 0f);
+            else ailFaceObj[1].GetComponent<Animator>().Play("onlyMouse1", -1, 0f);
             
         }
 
         if (jsonDataManager.Instance.getCharacterSelect(0) != 0)
         {
-            ailFaceObj[0].GetComponent<Animator>().Play(teruNum.ToString());
+            Debug.Log("faceChange!");
+            ailFaceObj[0].GetComponent<Animator>().Play(teruNum.ToString(), -1, 0f);
         }
-        grinFaceObj.GetComponent<Animator>().Play(ailNum.ToString());
+        grinFaceObj.GetComponent<Animator>().Play(ailNum.ToString(), -1, 0f);
 
 
         foodInHand.GetComponent<SpriteRenderer>().sprite = foodInHandSpriteArr[curRemainFood];
@@ -345,11 +346,11 @@ public class FoodStreetManager : MonoBehaviour
         if (statArr[curCharacterIdx, 0] > preArr[0] || statArr[curCharacterIdx, 1] > preArr[1] 
             || statArr[curCharacterIdx, 2] > preArr[2] || statArr[curCharacterIdx, 3] > preArr[3])
         {
-            womanSayRemainFood.GetComponent<Animator>().Play("happy " + curRemainFood.ToString());
-            womanFaceObj.GetComponent<Animator>().Play("womanHappy");
+            womanSayRemainFood.GetComponent<Animator>().Play("happy " + curRemainFood.ToString(), -1, 0f);
+            womanFaceObj.GetComponent<Animator>().Play("womanHappy", -1, 0f);
         }
         else {
-            womanSayRemainFood.GetComponent<Animator>().Play(curRemainFood.ToString());
+            womanSayRemainFood.GetComponent<Animator>().Play(curRemainFood.ToString(), -1, 0f);
         }
         for (int i=0;i<4;i++)
         {

@@ -17,6 +17,8 @@ public class hoverRotate : MonoBehaviour
     public float shakeAmountChangeVal = 1.0f;
     [SerializeField]
     private float expandVal = 0.1f;
+    [SerializeField]
+    private float expandSize = 0.25f;
 
     private float shakeAmount = 0;
     private float rotateVal = 0;
@@ -42,8 +44,8 @@ public class hoverRotate : MonoBehaviour
         if (rotateVal > 100 * Mathf.PI) rotateVal -= 100.0f * Mathf.PI;
 
         if (sizeOnOff) {
-            if (sizeVal < 0.25f) sizeVal += expandVal;
-            else sizeVal = 0.25f;
+            if (sizeVal < expandSize) sizeVal += expandVal;
+            else sizeVal = expandSize;
             if (sizeLerpVal >= Mathf.PI * 0.75f) { sizeLerpVal = Mathf.PI * 0.75f; }
             else { sizeLerpVal += 0.1f; }
         }

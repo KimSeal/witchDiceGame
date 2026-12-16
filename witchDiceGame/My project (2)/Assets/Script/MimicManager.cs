@@ -59,11 +59,13 @@ public class MimicManager : MonoBehaviour
             {
                 itemNewMark[i].GetComponent<SpriteRenderer>().sprite = newMarkSprite[0];
                 itemButton[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>(itemManager.Instance.getItemSprite(typeIdx, curBoardIdx * 20 + i + 1));
+                itemButton[i].GetComponent<hoverRotate>().shakeStart();
             }
             else if (jsonDataManager.Instance.getItemMeet(typeIdx, curBoardIdx * 20 + i + 1) == 1)
             {
                 itemNewMark[i].GetComponent<SpriteRenderer>().sprite = newMarkSprite[1];
                 itemButton[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>(itemManager.Instance.getItemSprite(typeIdx, curBoardIdx * 20 + i + 1));
+                itemButton[i].GetComponent<hoverRotate>().shakeStart();
             }
             else
             {
@@ -105,6 +107,10 @@ public class MimicManager : MonoBehaviour
         {
             itemOutline[idx].sprite = outlineSprite[1];
             updateInfo(typeIdx, curBoardIdx * 20 + idx + 1);
+
+            itemOutline[idx].sortingOrder = 2;
+            itemButton[idx].GetComponent<SpriteRenderer>().sortingOrder = 3;
+            itemNewMark[idx].sortingOrder = 4;
         }
     }
     public void hoverOutItemButton(int idx)
@@ -113,6 +119,10 @@ public class MimicManager : MonoBehaviour
             itemOutline[idx].sprite = outlineSprite[0];
         }
         updateInfo(typeIdx, curBoardIdx * 20 + curSelectIdx + 1);
+
+        itemOutline[idx].sortingOrder = -1;
+        itemButton[idx].GetComponent<SpriteRenderer>().sortingOrder = 0;
+        itemNewMark[idx].sortingOrder = 2;
     }
     public void clickItemButton(int idx)
     {
@@ -126,6 +136,9 @@ public class MimicManager : MonoBehaviour
     public void hoverInTypeButton(int idx)
     {
         itemTypeOutline[idx].sprite = outlineSprite[1];
+
+        itemTypeButton[idx].GetComponent<SpriteRenderer>().sortingOrder = 3;
+        itemTypeOutline[idx].sortingOrder = 2;
     }
     public void hoverOutTypeButton(int idx)
     {
@@ -140,6 +153,8 @@ public class MimicManager : MonoBehaviour
                 itemTypeOutline[i].sprite = outlineSprite[0];
             }
         }
+        itemTypeButton[idx].GetComponent<SpriteRenderer>().sortingOrder = 0;
+        itemTypeOutline[idx].sortingOrder = -1;
     }
     public void clickTypeButton(int idx)
     {

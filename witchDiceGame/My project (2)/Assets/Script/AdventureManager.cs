@@ -2566,16 +2566,19 @@ public class AdventureManager : MonoBehaviour
                         {
                             TalkManager.Instance.startTalk(138);
                             yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
+                            if (jsonDataManager.Instance.getEndingMeet(0) == 0) jsonDataManager.Instance.setEndingMeet(0, 1);
                         }
                         else //harfy end
                         {
                             TalkManager.Instance.startTalk(141);
                             yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
+                            if (jsonDataManager.Instance.getEndingMeet(1) == 0) jsonDataManager.Instance.setEndingMeet(1, 1);
                             if (true)                                 //happy end
                             {
                                 TalkManager.Instance.startTalk(142);
                                 yield return new WaitUntil(() => !TalkManager.Instance.getTalkChk());
                             }
+                            if (jsonDataManager.Instance.getEndingMeet(2) == 0) jsonDataManager.Instance.setEndingMeet(2, 1);
                         }
                         AdventureManager.Instance.giveUpBtnAble(true);
                     }

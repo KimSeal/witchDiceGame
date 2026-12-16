@@ -107,6 +107,11 @@ public class CharacterManager : MonoBehaviour
         return Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + destinyList[idx].Name + "_face");
     }
 
+    public Sprite getEnemyFaceImageByDestiny(int idx)
+    {
+        return Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + destinyList[0].Name + "_face");
+    }
+
     public RuntimeAnimatorController getSkinMyAnimator(int idx)
     {
         return pixelSkinMyAnimator[idx];
@@ -118,14 +123,18 @@ public class CharacterManager : MonoBehaviour
     public RuntimeAnimatorController getMyAnimator(int idx) {
         return pixelMyAnimator[idx];
     }
+    public RuntimeAnimatorController getEnemyAnimator(int idx)
+    {
+        return pixelEnemyAnimator[idx - 10001];
+    }
 
     public RuntimeAnimatorController getPixelAnimator(int destinyIdx)
     {
         if (destinyIdx > 10000) //enemy case
         {
-            if (jsonDataManager.Instance.getSkinIdx(destinyIdx - 10001) >= 0)
+            if (jsonDataManager.Instance.getEnemySkinIdx(destinyIdx) >= 0)
             {
-                return pixelSkinEnemyAnimator[jsonDataManager.Instance.getSkinIdx(destinyIdx - 10001)];
+                return pixelSkinEnemyAnimator[jsonDataManager.Instance.getEnemySkinIdx(destinyIdx)];
             }
             return pixelEnemyAnimator[destinyIdx - 10001];
         }
@@ -275,6 +284,10 @@ public class CharacterManager : MonoBehaviour
     public Destiny getDestiny(int idx)
     {
         return destinyList[idx];
+    }
+    public Destiny getEnemyDestiny(int idx)
+    {
+        return destinyList_monster[idx - 10001];
     }
     public int getRandomCharacterDestinyIdx()
     {
@@ -668,6 +681,7 @@ public class CharacterManager : MonoBehaviour
         //¸ó½ºÅÍ
         if (characterIdx > 10000) {
             setCharacter_destinyBase(ref enemyCharacter[place], characterIdx);
+            if (jsonDataManager.Instance.getEnemyMeet(characterIdx) == 0) { jsonDataManager.Instance.setEnemyMeet(characterIdx, 1); }
         }
     }
 

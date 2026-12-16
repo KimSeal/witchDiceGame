@@ -59,13 +59,71 @@ public class TownManager : MonoBehaviour
     {
         anotherTown = val;
     }
+    public bool townCondition(int idx)
+    {
+        if ((idx == 0 || idx == 8 || idx == 15) && jsonDataManager.Instance.getChapterRead(0, 2) == 2)
+        { // another place point, another hill
+            return true;
+        }
+        if (idx == 1 || idx == 7)
+        { // tower,  hill
+            return true;
+        }
+        if (idx == 2 && jsonDataManager.Instance.getChapterRead(0, 0) > 0) //home
+        {
+            return true;
+        }
+        if (idx == 3 && jsonDataManager.Instance.getChapterRead(0, 2) == 2)
+        { // library
+            return true;
+        }
+        if (idx == 4 && jsonDataManager.Instance.getChapterRead(1, 2) == 2) // town
+        {
+            return true;
+        }
+        if (idx == 5 && jsonDataManager.Instance.getChapterRead(2, 2) == 2) // diceChange
+        {
+            return true;
+        }
+        if (idx == 6 && jsonDataManager.Instance.getChapterRead(3, 2) == 2) // skillAd
+        {
+            return true;
+        }
 
+        if (idx == 9 && jsonDataManager.Instance.getChapterRead(0, 1) > 0) //archieve
+        {
+            return true;
+        }
+        if (idx == 10 && jsonDataManager.Instance.getChapterRead(1, 1) > 0) //mimic
+        {
+            return true;
+        }
+        if (idx == 11 && jsonDataManager.Instance.getChapterRead(2, 1) > 0) //hanger
+        {
+            return true;
+        }
+        if (idx == 12 && jsonDataManager.Instance.getChapterRead(3, 1) > 0)//dollpocket
+        {
+            return true;
+        }
+        if (idx == 13 && jsonDataManager.Instance.getChapterRead(4, 1) > 0) //bed
+        {
+            return true;
+        }
+
+        if (idx == 14 && jsonDataManager.Instance.getEndingMeet(0) + jsonDataManager.Instance.getEndingMeet(1) + jsonDataManager.Instance.getEndingMeet(2) > 0)
+        {
+            return true;
+        }
+
+        return false;
+    }
     public bool getTownNewMark(int idx)
     {
         if (idx == 1 && !jsonDataManager.Instance.getTowerMeet()) { //tower
             return true;
         }
-        if (idx == 2 && jsonDataManager.Instance.getChapterRead(0, 0) >=1 &&
+        if (idx == 2 && townCondition(idx) &&
             (jsonDataManager.Instance.getChapterRead(0,0) == 1 || jsonDataManager.Instance.getChapterRead(0, 1) == 1 || jsonDataManager.Instance.getChapterRead(0, 2) == 1 ||
             jsonDataManager.Instance.getChapterRead(1, 0) == 1 || jsonDataManager.Instance.getChapterRead(1, 1) == 1 || jsonDataManager.Instance.getChapterRead(1, 2) == 1 ||
             jsonDataManager.Instance.getChapterRead(2, 0) == 1 || jsonDataManager.Instance.getChapterRead(2, 1) == 1 || jsonDataManager.Instance.getChapterRead(2, 2) == 1 ||
@@ -76,21 +134,21 @@ public class TownManager : MonoBehaviour
             return true;
         }
         if (idx == 3 &&
-            (jsonDataManager.Instance.getChapterRead(0,2) == 2 && !jsonDataManager.Instance.getLibraryMeet())) {//library
+            (townCondition(idx) && !jsonDataManager.Instance.getLibraryMeet())) {//library
             return true;
         }
         
         if(idx == 4 &&
-             (jsonDataManager.Instance.getChapterRead(1, 2) == 2 && !jsonDataManager.Instance.getFoodStreetMeet())){ //town
+             (townCondition(idx) && !jsonDataManager.Instance.getFoodStreetMeet())){ //town
             return true;
         }
         if (idx == 5 &&
-            (jsonDataManager.Instance.getChapterRead(2, 2) == 2 && !jsonDataManager.Instance.getKilnMeet()))
+            (townCondition(idx) && !jsonDataManager.Instance.getKilnMeet()))
         { //town
             return true;
         }
         if (idx == 6 &&
-            (jsonDataManager.Instance.getChapterRead(4, 2) == 2 && !jsonDataManager.Instance.getObserMeet()))
+            (townCondition(idx) && !jsonDataManager.Instance.getObserMeet()))
         { //town
             return true;
         }
@@ -102,16 +160,36 @@ public class TownManager : MonoBehaviour
         }
 
         if (idx == 9 &&
-           (jsonDataManager.Instance.getChapterRead(0, 1) >= 1 && !jsonDataManager.Instance.getRecordArchiveMeet()))
+           (townCondition(idx) && !jsonDataManager.Instance.getRecordArchiveMeet()))
         { // archieve
             return true;
         }
         if (idx == 10 &&
-           (jsonDataManager.Instance.getChapterRead(2, 1) >= 1 && !jsonDataManager.Instance.getHangerMeet()))
+          (townCondition(idx) && !jsonDataManager.Instance.getMimicMeet()))
+        { // mimic
+            return true;
+        }
+        if (idx == 11 &&
+           (townCondition(idx) && !jsonDataManager.Instance.getHangerMeet()))
         { // hanger
             return true;
         }
-
+        if (idx == 12 &&
+          (townCondition(idx) && !jsonDataManager.Instance.getDollPocketMeet()))
+        { // dollpocket
+            return true;
+        }
+        if (idx == 13 &&
+          (townCondition(idx) && !jsonDataManager.Instance.getKeyMeet()))
+        { // key
+            return true;
+        }
+        if (idx == 14 &&
+          (townCondition(idx)
+          && !jsonDataManager.Instance.getLetterMeet()))
+        { // letter
+            return true;
+        }
         if (idx == 0 || idx == 15)//
         {
             if (getTownNewMark(9) || getTownNewMark(10) || getTownNewMark(11) || getTownNewMark(12) || getTownNewMark(13) || getTownNewMark(14))
@@ -235,7 +313,7 @@ public class TownManager : MonoBehaviour
         if (i == 7) {
             for (int idx=2;idx<7;idx++)
             {
-                if (upDownManager.Instance.townCondition(idx))
+                if (townCondition(idx))
                 {
                     
                     townLockImage[idx - 2].GetComponent<SpriteRenderer>().enabled = false;
@@ -301,6 +379,29 @@ public class TownManager : MonoBehaviour
             SoundManager_Sfx.Instance.playSound(70);
             CameraManager.Instance.updateInitPosition(new Vector3(-2000f, -1500f, CameraManager.Instance.cameraPointZ()));
         }
+        if (i == 12)
+        {
+            if (!jsonDataManager.Instance.getDollPocketMeet())
+            {
+
+            }
+            DollPocketManager.Instance.enterDollPocket();
+            curTownIdx = 12;
+            SoundManager_Sfx.Instance.playSound(70);
+            CameraManager.Instance.updateInitPosition(new Vector3(-2000f, -1000f, CameraManager.Instance.cameraPointZ()));
+        }
+
+        if(i == 13)
+        {
+            if (!jsonDataManager.Instance.getKeyMeet())
+            {
+
+            }
+            BedRoomManager.Instance.enterBedRoom();
+            curTownIdx = 13;
+            SoundManager_Sfx.Instance.playSound(70);
+            CameraManager.Instance.updateInitPosition(new Vector3(-2500f, -1000f, CameraManager.Instance.cameraPointZ()));
+        }
 
         if (i == 15)
         {
@@ -310,7 +411,7 @@ public class TownManager : MonoBehaviour
 
             for (int idx = 0; idx < 6; idx++)
             {
-                if (upDownManager.Instance.townCondition(idx + 9))
+                if (townCondition(idx + 9))
                 {
                     deskObj[idx].GetComponent<SpriteRenderer>().sprite = deskSprite[idx];
                     deskNameObj[idx].SetActive(true);

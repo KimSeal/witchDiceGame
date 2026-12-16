@@ -42,6 +42,40 @@ public class jsonDataManager : MonoBehaviour
     public TextMeshProUGUI languageSelectDescText;
     public TextMeshProUGUI[] languageSelectButtonText = new TextMeshProUGUI[4];
 
+    public int getPie()
+    {
+        return playerPlayData.getPieVal();
+    }
+    public void setPie(int val)
+    {
+        playerPlayData.setPieVal(val);
+        SavePlayerDataToJson();
+    }
+
+    public int getEndingMeet(int idx)
+    {
+        return playerPlayData.getEndingMeet(idx);
+    }
+    public void setEndingMeet(int idx, int val)
+    {
+        playerPlayData.setEndingMeet(idx, val);
+        SavePlayerDataToJson();
+    }
+    public bool getDollPocketMeet() { return playerPlayData.getDollPocketMeet(); }
+    public void setDollPocketMeet(bool val) { playerPlayData.setDollPocketMeet(val); SavePlayerDataToJson(); }
+    public bool getKeyMeet() { return playerPlayData.getKeyMeet(); }
+    public void setKeyMeet(bool val) { playerPlayData.setKeyMeet(val); SavePlayerDataToJson(); }
+    public bool getLetterMeet() { return playerPlayData.getLetterMeet(); }
+    public void setLetterMeet(bool val) { playerPlayData.setLetterMeet(val); SavePlayerDataToJson(); }
+    public int getEnemyMeet(int idx)
+    {
+        return playerPlayData.getEnemyMeet(idx - 10001);
+    }
+    public void setEnemyMeet(int idx, int val)
+    {
+        playerPlayData.setEnemyMeet(idx - 10001, val);
+        SavePlayerDataToJson();
+    }
     public int getSkinIdx(int idx)
     {
         return playerPlayData.getCharacterSkin(idx);
@@ -53,11 +87,11 @@ public class jsonDataManager : MonoBehaviour
     }
     public int getEnemySkinIdx(int idx)
     {
-        return playerPlayData.getCharacterEnemySkin(idx);
+        return playerPlayData.getCharacterEnemySkin(idx - 10001);
     }
     public void setEnemySkinIdx(int idx, int val)
     {
-        playerPlayData.setCharacterEnemySkin(idx, val);
+        playerPlayData.setCharacterEnemySkin(idx - 10001, val);
         SavePlayerDataToJson();
     }
     public bool getMimicMeet() { return playerPlayData.getMimicMeet(); }
@@ -652,12 +686,18 @@ public class jsonDataManager : MonoBehaviour
         public int[] curWitchPower = new int[2];
         public int money = 0;
         public bool[] witchPower = new bool[100];
-        public bool[] playCharacterAble = new bool[100];
-        public int[] playCharacterToken = new int[100];
-        public int[] characterSkin = new int[100];
-        public int[] characterSkinEnemy = new int[1000];
+        public bool[] playCharacterAble = new bool[1000];
+        public int[] playCharacterToken = new int[1000];
+        public int[] characterSkin = new int[1000];
+        public int[] enemyMeet = new int[10000];
+        public int[] characterSkinEnemy = new int[10000];
 
-        public bool[] stageWatched = new bool[100];
+        public bool dollPocketMeet = false;
+        public bool keyMeet = false;
+        public bool letterMeet = false;
+        public int[] endingMeet = new int[3];
+
+        public bool[] stageWatched = new bool[1000];
         public bool downGradeRevive = false;
         public bool tutorialRevive = false;
         public bool tutorialDid = false;
@@ -677,7 +717,7 @@ public class jsonDataManager : MonoBehaviour
         public int[] chapter6Read = new int[3];
 
         public int[] characterSelect = new int[2];
-        public bool[] eventMeet = new bool[300];
+        public bool[] eventMeet = new bool[50000];
         public bool recordArchiveMeet = false;
         public bool hangerMeet = false;
 
@@ -719,6 +759,32 @@ public class jsonDataManager : MonoBehaviour
         public int[] itemMeet6 = new int[1000];
         public int[] itemMeet7 = new int[1000];
         public bool mimicMeet = false;
+
+        public int pieVal = 0;
+
+        public int getPieVal() { return pieVal; }
+        public void setPieVal(int pieVal) { this.pieVal = pieVal; }
+        public int getEndingMeet(int idx)
+        {
+            return endingMeet[idx];
+        }
+        public void setEndingMeet(int idx, int val)
+        {
+            endingMeet[idx] = val;
+        }
+
+        public bool getDollPocketMeet(){ return dollPocketMeet; }
+        public void setDollPocketMeet(bool val) { dollPocketMeet = val; }
+        public bool getKeyMeet() { return keyMeet; }
+        public void setKeyMeet(bool val) { keyMeet = val; }
+        public bool getLetterMeet() { return letterMeet; }
+        public void setLetterMeet(bool val) { letterMeet = val; }
+        public int getEnemyMeet(int idx)
+        {
+            return enemyMeet[idx];
+        }
+        public void setEnemyMeet(int idx, int val) { enemyMeet[idx] = val; }
+
         public int getCharacterSkin(int idx)
         {
             return characterSkin[idx];
@@ -918,6 +984,15 @@ public class jsonDataManager : MonoBehaviour
             {
                 characterSkinEnemy[i] = -1;
             }
+
+            dollPocketMeet = false;
+            keyMeet = false;
+            letterMeet = false;
+            for (int i=0;i<endingMeet.Length;i++)
+            {
+                endingMeet[i] = 0;
+            }
+
             for (int i = 0; i < stageWatched.GetLength(0); i++)
             {
                 stageWatched[i] = false;
@@ -1005,12 +1080,18 @@ public class jsonDataManager : MonoBehaviour
             setHardModeSelect_Destiny(3, 25f);
             setHardModeSelect_Destiny(2, 66f);
 
-            for (int i=0;i<1000;i++)
+            for (int i=0;i<enemyMeet.Length;i++)
+            {
+                enemyMeet[i] = 0;
+            }
+
+            for (int i=0;i<itemMeet0.Length;i++)
             {
                 itemMeet0[i] = 0; itemMeet1[i] = 0; itemMeet2[i] = 0; itemMeet3[i] = 0;
                 itemMeet4[i] = 0; itemMeet5[i] = 0; itemMeet6[i] = 0; itemMeet7[i] = 0;
             }
             mimicMeet = false;
+            pieVal = 0;
         }
         public PlayerPlayData(PlayerPlayData playerPlayerData)
         {
@@ -1027,16 +1108,16 @@ public class jsonDataManager : MonoBehaviour
             for (int i = 0; i < witchPower.Length; i++) this.witchPower[i] = playerPlayerData.witchPower[i];
             playCharacterAble[0] = true;
             playCharacterToken[0] = 1;
-            for (int i = 1; i < playCharacterAble.GetLength(0); i++)
+            for (int i = 1; i < playerPlayerData.playCharacterAble.GetLength(0); i++)
             {
                 playCharacterAble[i] = playerPlayerData.playCharacterAble[i];
                 playCharacterToken[i] = playerPlayerData.playCharacterToken[i];
             }
-            for (int i = 0; i < stageWatched.GetLength(0); i++)
+            for (int i = 0; i < playerPlayerData.stageWatched.GetLength(0); i++)
             {
                 stageWatched[i] = playerPlayerData.stageWatched[i];
             }
-            for (int i = 0; i < eventMeet.Length; i++) eventMeet[i] = playerPlayerData.eventMeet[i];
+            for (int i = 0; i < playerPlayerData.eventMeet.Length; i++) eventMeet[i] = playerPlayerData.eventMeet[i];
             downGradeRevive = playerPlayerData.downGradeRevive;
             tutorialRevive = playerPlayerData.tutorialRevive;
             tutorialDid = playerPlayerData.tutorialDid;
@@ -1048,7 +1129,7 @@ public class jsonDataManager : MonoBehaviour
             graceBattleWin = playerPlayerData.graceBattleWin;
             firstGetCharacterPart = playerPlayerData.firstGetCharacterPart;
             this.language = playerPlayerData.language;
-            for (int i = 0; i < chapterDid.Length; i++) chapterDid[i] = playerPlayerData.chapterDid[i];
+            for (int i = 0; i < playerPlayerData.chapterDid.Length; i++) chapterDid[i] = playerPlayerData.chapterDid[i];
             for (int i = 0; i < 3; i++)
             {
                 chapter1Read[i] = playerPlayerData.chapter1Read[i];
@@ -1061,7 +1142,7 @@ public class jsonDataManager : MonoBehaviour
             characterSelect[0] = playerPlayerData.characterSelect[0]; 
             characterSelect[1] = playerPlayerData.characterSelect[1];
             foodStreetMeet = playerPlayerData.foodStreetMeet;
-            for (int i = 0; i < foodStreetStat0.Length; i++)
+            for (int i = 0; i < playerPlayerData.foodStreetStat0.Length; i++)
             {
                 foodStreetStat0[i] = playerPlayerData.foodStreetStat0[i];
                 foodStreetStat1[i] = playerPlayerData.foodStreetStat1[i];
@@ -1072,11 +1153,11 @@ public class jsonDataManager : MonoBehaviour
             talkAuto = playerPlayerData.talkAuto;
             talkAutoSpeed = playerPlayerData.talkAutoSpeed;
 
-            for (int i = 0; i < itemClickKey.Length; i++)
+            for (int i = 0; i < playerPlayerData.itemClickKey.Length; i++)
             {
                 itemClickKey[i] = playerPlayerData.itemClickKey[i];
             }
-            for (int i = 0; i < skillClickKey.Length; i++)
+            for (int i = 0; i < playerPlayerData.skillClickKey.Length; i++)
             {
                 skillClickKey[i] = playerPlayerData.skillClickKey[i];
             }
@@ -1108,11 +1189,11 @@ public class jsonDataManager : MonoBehaviour
             kilnMeet = playerPlayerData.kilnMeet;
             obserMeet = playerPlayerData.obserMeet;
 
-            for (int i=0;i<hardModeSelect_Destiny.Length;i++)
+            for (int i=0;i < playerPlayerData.hardModeSelect_Destiny.Length;i++)
             {
                 setHardModeSelect_Destiny(i, playerPlayerData.getHardModeSelect_Destiny(i));
             }
-            for (int i = 0; i < 1000; i++)
+            for (int i = 0; i < playerPlayerData.itemMeet0.Length; i++)
             {
                 itemMeet0[i] = playerPlayerData.getItemMeet(0,i);
                 itemMeet1[i] = playerPlayerData.getItemMeet(1, i);
@@ -1125,14 +1206,28 @@ public class jsonDataManager : MonoBehaviour
             }
             mimicMeet = playerPlayerData.mimicMeet;
 
-            for (int i = 0; i < characterSkin.Length; i++)
+            for (int i = 0; i < playerPlayerData.characterSkin.Length; i++)
             {
                 characterSkin[i] = playerPlayerData.characterSkin[i];
             }
-            for (int i = 0; i < characterSkinEnemy.Length; i++)
+            for (int i = 0; i < playerPlayerData.characterSkinEnemy.Length; i++)
             {
                 characterSkinEnemy[i] = playerPlayerData.characterSkinEnemy[i];
             }
+            for (int i = 0; i < playerPlayerData.enemyMeet.Length; i++)
+            {
+                enemyMeet[i] = playerPlayerData.enemyMeet[i];
+            }
+            dollPocketMeet = playerPlayerData.dollPocketMeet;
+            keyMeet = playerPlayerData.keyMeet;
+            letterMeet = playerPlayerData.letterMeet;
+
+            for (int i = 0; i < playerPlayerData.endingMeet.Length; i++)
+            {
+                endingMeet[i] = playerPlayerData.endingMeet[i];
+            }
+
+            pieVal = playerPlayerData.pieVal;
         }
         public bool getTalkIdxOnOff()
         {
