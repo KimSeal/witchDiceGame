@@ -97,6 +97,12 @@ public class TalkManager : MonoBehaviour
     [SerializeField] public GameObject autoButton;
     [SerializeField] public GameObject autoButtonOutline;
 
+    private string[] addValColor = { "FFF89A", "EE9AFF", "9AFFFF", "C3C3C3", "AFFF96", "AFFF96" };
+    public string getAddValColor(int idx)
+    {
+        return addValColor[idx];
+    }
+
     public float autoRemainTime = 0f;
     public void setMapperLock(int opt)
     {

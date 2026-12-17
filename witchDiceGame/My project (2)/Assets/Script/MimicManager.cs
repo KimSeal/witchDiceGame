@@ -97,7 +97,7 @@ public class MimicManager : MonoBehaviour
                 jsonDataManager.Instance.readItemMeet(itemType, idx);
             }
             selectItem.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>(itemManager.Instance.getItemSprite(itemType, idx));
-            selectItemInfo.text =  "<size=70>"+itemManager.Instance.getItemName(itemType, idx) + "</size>\n" + itemManager.Instance.getItemContent(itemType, idx);
+            selectItemInfo.text =  "<size=80>"+itemManager.Instance.getItemName(itemType, idx) + "</size>\n" + itemManager.Instance.getItemContent(itemType, idx);
         } 
     }
 

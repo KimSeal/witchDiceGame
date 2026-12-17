@@ -45,7 +45,9 @@ public class SkillReader
     public int Anim;
     public int AnimMove;
 
-    
+    public int ExtraDesc0;
+    public int ExtraDesc1;
+    public int ExtraDesc2;
 }
 
 public class DestinyReader
@@ -93,6 +95,10 @@ public class ItemReader
     public int activeTiming;
     public string contentKR, contentEN, contentJP, contentCH;
     public int durability;
+
+    public int ExtraDesc0;
+    public int ExtraDesc1;
+    public int ExtraDesc2;
 }
 
 public class AdventureEventReader

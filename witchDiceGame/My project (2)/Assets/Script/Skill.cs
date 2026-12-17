@@ -175,6 +175,9 @@ public class Skill
     public int skillType=0, damage=5;
     public int atkCh=-1, defCh=-1;
     public int SpecialVal;
+
+    public int[] extraDesc = new int[3];
+
     public Skill(SkillReader skillReader)
     {
        this.SkillIdx = skillReader.SkillIdx;
@@ -204,6 +207,10 @@ public class Skill
         this.Anim = skillReader.Anim;
         this.AnimMove = skillReader.AnimMove;
         this.SpecialVal = skillReader.SpecialVal;
+
+        this.extraDesc[0] = skillReader.ExtraDesc0;
+        this.extraDesc[1] = skillReader.ExtraDesc1;
+        this.extraDesc[2] = skillReader.ExtraDesc2;
     }
     public Skill(Skill skillReader)
     {
@@ -231,7 +238,11 @@ public class Skill
         this.Anim = skillReader.Anim;
         this.AnimMove = skillReader.AnimMove;
         this.SpecialVal = skillReader.SpecialVal;
+
+        for(int i=0;i<extraDesc.Length;i++) extraDesc[i] = skillReader.extraDesc[i];
     }
+
+    public int getExtraDesc(int idx) { return this.extraDesc[idx]; }
 
     public int getMySkillEffType()
     {
@@ -288,6 +299,18 @@ public class Skill
         if (getSkillIdx() == 81) return this.Command[jsonDataManager.Instance.getLanguage()] + (" ( " + AdventureManager.Instance.getDeadEnemyCount().ToString() + " )");
         return this.Command[jsonDataManager.Instance.getLanguage()];
     }
+
+    public string getCommand(int opt)
+    {
+        string returnString = getCommand();
+        for (int i = 0; i < 6; i++)
+        {
+            returnString = returnString.Replace(TalkManager.Instance.getDesc(ToolBarManager.Instance.getStatTitleIdx(i)),
+               "<color=#" + TalkManager.Instance.getAddValColor(i) + ">" + TalkManager.Instance.getDesc(ToolBarManager.Instance.getStatTitleIdx(i)) + "</color>");
+        }
+        return returnString;
+    }
+
     public int getVal(int idx)
     {
         if (idx == 0) return Var0;

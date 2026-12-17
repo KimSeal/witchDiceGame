@@ -4762,20 +4762,24 @@ public class BattleManager : MonoBehaviour
         }
 
             if (typeArr2[resultItem[i].getType()] < 3){
-                resultObj[i, 3].GetComponent<TextMeshPro>().text = "<size=80>- " + TalkManager.Instance.getDesc(typeArr2[0]) + " -</size>" + "\n\n" + resultItem[i].getContent();
+                resultObj[i, 3].GetComponent<TextMeshPro>().text = "<size=80>- " + TalkManager.Instance.getDesc(typeArr2[0]) + " -</size>" + "\n\n" + resultItem[i].getContent(0);
             }
             else if (typeArr2[resultItem[i].getType()] == 3){
-                resultObj[i, 3].GetComponent<TextMeshPro>().text = "<size=80>- " + TalkManager.Instance.getDesc(typeArr2[3]) + " -</size>" + "\n\n" + resultItem[i].getContent();
+                resultObj[i, 3].GetComponent<TextMeshPro>().text = "<size=80>- " + TalkManager.Instance.getDesc(typeArr2[3]) + " -</size>" + "\n\n" + resultItem[i].getContent(0);
             }
             else{
-                resultObj[i, 3].GetComponent<TextMeshPro>().text = "<size=80>- " + TalkManager.Instance.getDesc(typeArr2[resultItem[i].getType()]) + " -</size>" + "\n\n" + resultItem[i].getContent();
+                resultObj[i, 3].GetComponent<TextMeshPro>().text = "<size=80>- " + TalkManager.Instance.getDesc(typeArr2[resultItem[i].getType()]) + " -</size>" + "\n\n" + resultItem[i].getContent(0);
             }
         //}
     }
-    public void pointEnterRandomResult(int i) { resultObj[i, 0].GetComponent<SpriteRenderer>().material.SetFloat("_Radius", 1f); }
+    public void pointEnterRandomResult(int i) { 
+        resultObj[i, 0].GetComponent<SpriteRenderer>().material.SetFloat("_Radius", 1f);
+        ToolBarManager.Instance.setToolBar(resultItem[i]);
+    }
     // printRandomResult(i, true);}
     public void pointExitRandomResult(int i) {
         resultObj[i, 0].GetComponent<SpriteRenderer>().material.SetFloat("_Radius", 0f);
+        ToolBarManager.Instance.toolBarOnOff(0);
     }
     //printRandomResult(i, false); }
 

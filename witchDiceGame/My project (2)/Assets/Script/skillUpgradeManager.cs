@@ -178,8 +178,8 @@ public class skillUpgradeManager : MonoBehaviour
 
         if (curSkill >= 0)
         {
-            skillDesc[0].text = new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(curSkill)).getCommand();
-            skillDesc[1].text = new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(curSkill + 2)).getCommand();
+            skillDesc[0].text = new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(curSkill)).getCommand(0);
+            skillDesc[1].text = new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(curSkill + 2)).getCommand(0);
 
             for (int i = 0; i < 4; i++)
             {

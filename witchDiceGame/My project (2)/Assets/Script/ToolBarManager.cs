@@ -53,6 +53,10 @@ public class ToolBarManager : MonoBehaviour
     private Skill curSkillForToolBar2;
     private int[] curNeedDice = new int[4];
 
+    [SerializeField]
+    public GameObject toolbarExtraFullObj;
+    public Image[] toolbarExtraObj = new Image[3];
+    public TextMeshProUGUI[] toolbarExtraText = new TextMeshProUGUI[3];
 
     public int toolBarState = 0;
     public int toolBarState_needDice = 0;
@@ -81,7 +85,6 @@ public class ToolBarManager : MonoBehaviour
         }
         else
         {
-        
             toolBarNeedDiceInfo.GetComponent<RectTransform>().position = new Vector3(-30000, -30000, 0);
         }
         
@@ -144,6 +147,11 @@ public class ToolBarManager : MonoBehaviour
     }
     public void toolBarOnOff(int idx)
     {
+        for (int i=0;i<toolbarExtraObj.Length;i++)
+        {
+            setExtraToolbar(i, -1);
+        }
+
         toolBarState = idx;
         if (idx == 0){
             toolBarObj.SetActive(false);
@@ -230,8 +238,9 @@ public class ToolBarManager : MonoBehaviour
         }
         toolBarDice[4].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
         toolBarDice[5].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
-        toolBarDesc.text = skill.getCommand();
-        
+        toolBarDesc.text = skill.getCommand(0);
+
+        for(int i=0;i<3;i++) setExtraToolbar(i, skill.getExtraDesc(i));
     }
     public void setToolBar(Item item) {
         toolBarOnOff(1);
@@ -269,7 +278,10 @@ public class ToolBarManager : MonoBehaviour
             if (item.getRare() >= i) toolBarDice[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_star1111");
             else toolBarDice[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
         }
-        toolBarDesc.text = item.getContent();
+        toolBarDesc.text = item.getContent(0);
+
+        for (int i = 0; i < 3; i++) setExtraToolbar(i, item.getExtraDesc(i));
+
     }
     //공격력, 마법감응력, 스피드, 방어도, HP, 최대 HP
     //전투, 보물, 불운, 행운, 랜덤, 상점, 보스, ???, 미확인 이벤트, 우연, 성장,
@@ -294,7 +306,38 @@ public class ToolBarManager : MonoBehaviour
                                 264,266,268,270, 277};
 
     private int[] toolBarItemTypeTitleIdx = { 78,79,80,81};
-    private int[] toolBarItemTypeContentIdx = { 134,135,136, 137};
+    private int[] toolBarItemTypeContentIdx = { 134,135,136, 137}; 
+
+    public int getStatTitleIdx(int idx) { return toolBarStatTitleIdx[idx]; }
+    public int getStatContentIdx(int idx) { return toolBarStatContentIdx[idx]; }
+
+
+    public void setExtraToolbar(int idx, int val)
+    {
+        if (Input.mousePosition.x < Screen.width / 2)
+        {
+            toolbarExtraFullObj.GetComponent<RectTransform>().anchoredPosition = new Vector2(126, 0);
+        }
+        else
+        {
+            toolbarExtraFullObj.GetComponent<RectTransform>().anchoredPosition = new Vector2(-126, 0);
+        }
+
+        if (val < 0)
+        {
+            toolbarExtraObj[idx].enabled = false;
+            toolbarExtraText[idx].text = "";
+        }
+        else
+        {
+            toolbarExtraObj[idx].enabled = true;
+            toolbarExtraText[idx].text = "<color=#" + TalkManager.Instance.getAddValColor(val) +"><size=6>" + 
+                TalkManager.Instance.getDesc(toolBarStatTitleIdx[val]) + "</size></color>\n" 
+                + TalkManager.Instance.getDesc(toolBarStatContentIdx[val]);
+        }
+        
+    }
+
     public void setToolBarRandom(int idx)
     {
         toolBarOnOff(1);
@@ -377,10 +420,12 @@ public class ToolBarManager : MonoBehaviour
         toolBarTitle.text = TalkManager.Instance.getDesc(toolBarStatTitleIdx[idx]);
        
         toolBarDesc.text = TalkManager.Instance.getDesc(toolBarStatContentIdx[idx]);
+        /*
         if (idx == 0) toolBarDesc.text += AdventureManager.Instance.getAtkMaxVal() + " )";
         if (idx == 1) toolBarDesc.text += AdventureManager.Instance.getMagMaxVal() + " )";
         if (idx == 2) toolBarDesc.text += AdventureManager.Instance.getSpdMaxVal() + " )";
         if (idx == 3) toolBarDesc.text += AdventureManager.Instance.getArmorMaxVal() + " )";
+        */
     }
     public void setToolBarItemType(int idx)
     {

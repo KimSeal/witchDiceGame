@@ -199,7 +199,7 @@ public class itemManager : MonoBehaviour
     }
     public string getItemContent(int type, int idx)
     {
-        return itemList[type][idx].getContent();
+        return itemList[type][idx].getContent(0);
     }
     public void hoverInItem(int idx)
     {

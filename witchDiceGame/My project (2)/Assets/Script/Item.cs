@@ -13,8 +13,11 @@ public class Item
     private int activeTiming =0;
     private int durability = 0;
 
+    private int[] extraDesc = new int[3];
+
     public Item(int idx, int type, string itemName, string contentKR, string contentEN, string contentJP, string contentCH,
-        int val0, int val1, int val2, int val3, int val4, int val5, int val6, int val7, int activeTiming, int durability)
+        int val0, int val1, int val2, int val3, int val4, int val5, int val6, int val7, int activeTiming, int durability,
+        int extraDesc0, int extraDesc1, int extraDesc2)
     {
         this.type = type;
         this.idx = idx;
@@ -33,6 +36,10 @@ public class Item
         this.val[7] = val7;
         this.activeTiming = activeTiming;
         this.durability = durability;
+
+        this.extraDesc[0] = extraDesc0;
+        this.extraDesc[1] = extraDesc1;
+        this.extraDesc[2] = extraDesc2;
     }
     public Item(ItemReader itemReader)
     {
@@ -55,6 +62,10 @@ public class Item
         this.rare = itemReader.rare;
         this.activeTiming = itemReader.activeTiming;
         this.durability = itemReader.durability;
+
+        extraDesc[0] = itemReader.ExtraDesc0;
+        extraDesc[1] = itemReader.ExtraDesc1;
+        extraDesc[2] = itemReader.ExtraDesc2;
     }
 
     
@@ -71,7 +82,18 @@ public class Item
         this.rare = item.rare;
         this.activeTiming = item.activeTiming;
         this.durability = item.durability;
+
+        for (int i=0;i<extraDesc.Length;i++)
+        {
+            this.extraDesc[i] = item.getExtraDesc(i);
+        }
     }
+
+    public int getExtraDesc(int idx)
+    {
+        return this.extraDesc[idx];
+    }
+
     public int getDurability() { return durability; }
     public void useDurability() { this.durability -= 1; if (this.durability < 0) this.durability = 0; }
     public int getActiveTiming()
@@ -98,11 +120,36 @@ public class Item
     {
         string returnString = content[jsonDataManager.Instance.getLanguage()];
         if (type == 2 && this.durability > 0) returnString += "(+" + TalkManager.Instance.getDesc(141) + " "+ this.durability +")";
+        for (int i=0;i<8;i++) {
+            returnString = returnString.Replace("^val" + i.ToString() + "^", this.getVal(i).ToString());
+        }
         return returnString;
     }
+
+    public string getContent(int opt)
+    {
+        string returnString = content[jsonDataManager.Instance.getLanguage()];
+        if (type == 2 && this.durability > 0) returnString += "(+" + TalkManager.Instance.getDesc(141) + " " + this.durability + ")";
+        for (int i = 0; i < 8; i++)
+        {
+            if(opt == 0) returnString = returnString.Replace("^val" + i.ToString() + "^", "<color=#FF9AA5>" + this.getVal(i).ToString() + "</color>");
+        }
+
+        for (int i=0;i<6;i++) {
+            returnString = returnString.Replace( TalkManager.Instance.getDesc(ToolBarManager.Instance.getStatTitleIdx(i)),
+               "<color=#" + TalkManager.Instance.getAddValColor(i)+">"+ TalkManager.Instance.getDesc(ToolBarManager.Instance.getStatTitleIdx(i)) + "</color>"  );
+        }
+        return returnString;
+    }
+
     public int getVal(int idx)
     {
         return this.val[idx];
+    }
+
+    public void setVal(int idx, int inputVal)
+    {
+        this.val[idx] = inputVal;
     }
 
     // Start is called before the first frame update
