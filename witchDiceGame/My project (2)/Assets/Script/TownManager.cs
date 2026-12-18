@@ -111,7 +111,7 @@ public class TownManager : MonoBehaviour
             return true;
         }
 
-        if (idx == 14 && jsonDataManager.Instance.getEndingMeet(0) + jsonDataManager.Instance.getEndingMeet(1) + jsonDataManager.Instance.getEndingMeet(2) > 0)
+        if (idx == 14)// && jsonDataManager.Instance.getEndingMeet(0) + jsonDataManager.Instance.getEndingMeet(1) + jsonDataManager.Instance.getEndingMeet(2) > 0)
         {
             return true;
         }
@@ -401,6 +401,18 @@ public class TownManager : MonoBehaviour
             curTownIdx = 13;
             SoundManager_Sfx.Instance.playSound(70);
             CameraManager.Instance.updateInitPosition(new Vector3(-2500f, -1000f, CameraManager.Instance.cameraPointZ()));
+        }
+
+        if(i == 14)
+        {
+            if (!jsonDataManager.Instance.getLetterMeet())
+            {
+
+            }
+            LetterManager.Instance.enterLetter();
+            curTownIdx = 14;
+            SoundManager_Sfx.Instance.playSound(70);
+            CameraManager.Instance.updateInitPosition(new Vector3(-2500f, -500f, CameraManager.Instance.cameraPointZ()));
         }
 
         if (i == 15)
