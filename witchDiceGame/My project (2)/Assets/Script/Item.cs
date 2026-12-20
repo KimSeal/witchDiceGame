@@ -142,6 +142,29 @@ public class Item
         return returnString;
     }
 
+    public string getContent_upgrade(int val)
+    {
+        string returnString = content[jsonDataManager.Instance.getLanguage()];
+        if (type == 2 && this.durability > 0) returnString += "(+" + TalkManager.Instance.getDesc(141) + " " + this.durability + ")";
+        for (int i = 0; i < 8; i++)
+        {
+            string newString = "<color=##FF9AA5>" + this.getVal(i + val).ToString();
+            if (val > 0) {
+                newString += "(+" + val.ToString() + ")";
+            }
+            else if(val < 0) { newString += "(" + val.ToString() + ")"; }
+            newString += "</color>";
+            returnString = returnString.Replace("^val" + i.ToString() + "^", newString);
+        }
+
+        for (int i = 0; i < 6; i++)
+        {
+            returnString = returnString.Replace(TalkManager.Instance.getDesc(ToolBarManager.Instance.getStatTitleIdx(i)),
+               "<color=#" + TalkManager.Instance.getAddValColor(i) + ">" + TalkManager.Instance.getDesc(ToolBarManager.Instance.getStatTitleIdx(i)) + "</color>");
+        }
+        return returnString;
+    }
+
     public int getVal(int idx)
     {
         return this.val[idx];

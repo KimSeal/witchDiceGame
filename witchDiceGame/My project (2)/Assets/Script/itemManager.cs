@@ -247,12 +247,12 @@ public class itemManager : MonoBehaviour
     {
         return itemList[idx].Count;
     }
-    public string getItemSprite(int type, int idx)
+    public Sprite getItemSprite(int type, int idx)
     {
         if (type == -99999 || idx == -99999 || type > 4 || idx >= itemList[type].Count || itemList[type][idx] == null){
-            return "sprite/TestSprite/characterSkill/spr_skill_none";
+            return Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_none");
         }
-        return "sprite/TestSprite/itemSprite/" + typeArr[type] + "ItemSprite/spr_item_" + typeArr[type] + "_" + itemList[type][idx].getItemName();
+        return Resources.Load<Sprite>("sprite/TestSprite/itemSprite/" + typeArr[type] + "ItemSprite/spr_item_" + typeArr[type] + "_" + itemList[type][idx].getItemName());
     }
     public int findEmptyIdx(int type)
     {

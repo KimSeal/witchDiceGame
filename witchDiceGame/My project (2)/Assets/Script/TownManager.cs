@@ -360,7 +360,8 @@ public class TownManager : MonoBehaviour
         {
             if (!jsonDataManager.Instance.getMimicMeet())
             {
-
+                jsonDataManager.Instance.setMimicMeet(true);
+                TalkManager.Instance.startTalk(156);
             }
             MimicManager.Instance.enterMimic();
             curTownIdx = 10;
@@ -372,7 +373,8 @@ public class TownManager : MonoBehaviour
         {
             if (!jsonDataManager.Instance.getHangerMeet())
             {
-
+                jsonDataManager.Instance.hangerMeet();
+                TalkManager.Instance.startTalk(157);
             }
             HangerManager.Instance.enterHanger();
             curTownIdx = 11;
@@ -383,7 +385,8 @@ public class TownManager : MonoBehaviour
         {
             if (!jsonDataManager.Instance.getDollPocketMeet())
             {
-
+                jsonDataManager.Instance.setDollPocketMeet(true);
+                TalkManager.Instance.startTalk(158);
             }
             DollPocketManager.Instance.enterDollPocket();
             curTownIdx = 12;
@@ -395,7 +398,7 @@ public class TownManager : MonoBehaviour
         {
             if (!jsonDataManager.Instance.getKeyMeet())
             {
-
+                jsonDataManager.Instance.setKeyMeet(true);
             }
             BedRoomManager.Instance.enterBedRoom();
             curTownIdx = 13;
@@ -407,7 +410,7 @@ public class TownManager : MonoBehaviour
         {
             if (!jsonDataManager.Instance.getLetterMeet())
             {
-
+                jsonDataManager.Instance.setLetterMeet(true);
             }
             LetterManager.Instance.enterLetter();
             curTownIdx = 14;

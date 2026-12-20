@@ -58,13 +58,13 @@ public class MimicManager : MonoBehaviour
             else if (jsonDataManager.Instance.getItemMeet(typeIdx, curBoardIdx * 20 + i + 1) == 2)
             {
                 itemNewMark[i].GetComponent<SpriteRenderer>().sprite = newMarkSprite[0];
-                itemButton[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>(itemManager.Instance.getItemSprite(typeIdx, curBoardIdx * 20 + i + 1));
+                itemButton[i].GetComponent<SpriteRenderer>().sprite = itemManager.Instance.getItemSprite(typeIdx, curBoardIdx * 20 + i + 1);
                 itemButton[i].GetComponent<hoverRotate>().shakeStart();
             }
             else if (jsonDataManager.Instance.getItemMeet(typeIdx, curBoardIdx * 20 + i + 1) == 1)
             {
                 itemNewMark[i].GetComponent<SpriteRenderer>().sprite = newMarkSprite[1];
-                itemButton[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>(itemManager.Instance.getItemSprite(typeIdx, curBoardIdx * 20 + i + 1));
+                itemButton[i].GetComponent<SpriteRenderer>().sprite = itemManager.Instance.getItemSprite(typeIdx, curBoardIdx * 20 + i + 1);
                 itemButton[i].GetComponent<hoverRotate>().shakeStart();
             }
             else
@@ -96,7 +96,7 @@ public class MimicManager : MonoBehaviour
                 itemNewMark[curSelectIdx].sprite = newMarkSprite[0];
                 jsonDataManager.Instance.readItemMeet(itemType, idx);
             }
-            selectItem.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>(itemManager.Instance.getItemSprite(itemType, idx));
+            selectItem.GetComponent<SpriteRenderer>().sprite = itemManager.Instance.getItemSprite(itemType, idx);
             selectItemInfo.text =  "<size=80>"+itemManager.Instance.getItemName(itemType, idx) + "</size>\n" + itemManager.Instance.getItemContent(itemType, idx);
         } 
     }

@@ -553,7 +553,7 @@ public class MapperManager : MonoBehaviour
 
                         resultObjArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getDestiny(resultItemArr[i, 1]).getName() + "_face");
                     }
-                    else resultObjArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>(itemManager.Instance.getItemSprite(resultItemArr[i, 0], resultItemArr[i, 1]));
+                    else resultObjArr[i].GetComponent<SpriteRenderer>().sprite = itemManager.Instance.getItemSprite(resultItemArr[i, 0], resultItemArr[i, 1]);
                 }
             }
         }
@@ -654,7 +654,7 @@ public class MapperManager : MonoBehaviour
 
                         resultObjArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getDestiny(resultItemArr[i, 1]).getName() + "_face");
                     }
-                    else resultObjArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>(itemManager.Instance.getItemSprite(resultItemArr[i, 0], resultItemArr[i, 1]));
+                    else resultObjArr[i].GetComponent<SpriteRenderer>().sprite = itemManager.Instance.getItemSprite(resultItemArr[i, 0], resultItemArr[i, 1]);
                 }
             }
         }
