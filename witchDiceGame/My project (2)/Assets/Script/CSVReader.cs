@@ -83,6 +83,14 @@ public class DestinyReader
     public int Skin0, Skin1, Skin2, Skin3;
 }
 
+public class upgradeReader
+{
+    public int type;
+    public int idx;
+    public int level;
+    public int val0, val1, val2, val3, val4, val5, val6, val7;
+}
+
 public class ItemReader
 {
     public int idx;

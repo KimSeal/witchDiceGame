@@ -826,6 +826,7 @@ public class AdventureManager : MonoBehaviour
     {
         if (Input.GetKeyUp(KeyCode.Space))
         {
+            randomResultManager.Instance.makeRandomCharacterInfo();
             //jumpTest();
         }
     }

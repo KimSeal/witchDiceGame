@@ -3,6 +3,27 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
+public class upgradePacket
+{
+    public int idx;
+    public int[] val = new int[8];
+    public int level = 0;
+
+    public upgradePacket(int idx, int level, int val0, int val1, int val2, int val3, int val4, int val5, int val6, int val7)
+    {
+        this.idx = idx;
+        this.level = level;
+        val[0] = val0;
+        val[1] = val1;
+        val[2] = val2;  
+        val[3] = val3;
+        val[4] = val4;
+        val[5] = val5;
+        val[6] = val6;
+        val[7] = val7;
+    }
+}
+
 public class randomResultManager : MonoBehaviour
 {
     private static randomResultManager instance = null;
@@ -32,6 +53,59 @@ public class randomResultManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        upgradeReaderList = CSVReader.Read<upgradeReader>("upgrade");
+        for (int i=0;i<upgradeReaderList.Count;i++)
+        {
+            if(upgradeReaderList[i].type == 0)
+            {
+                upgradeList.Add(new upgradePacket(upgradeReaderList[i].idx, upgradeReaderList[i].level,
+                    upgradeReaderList[i].val0, upgradeReaderList[i].val1, upgradeReaderList[i].val2, upgradeReaderList[i].val3,
+                     upgradeReaderList[i].val4, upgradeReaderList[i].val5, upgradeReaderList[i].val6, upgradeReaderList[i].val7));
+            }
+            if (upgradeReaderList[i].type <= 1)
+            {
+                bothgradeList.Add(new upgradePacket(upgradeReaderList[i].idx, upgradeReaderList[i].level,
+                    upgradeReaderList[i].val0, upgradeReaderList[i].val1, upgradeReaderList[i].val2, upgradeReaderList[i].val3,
+                     upgradeReaderList[i].val4, upgradeReaderList[i].val5, upgradeReaderList[i].val6, upgradeReaderList[i].val7));
+            }
+            if (upgradeReaderList[i].type == 2)
+            {
+                downgradeList.Add(new upgradePacket(upgradeReaderList[i].idx, upgradeReaderList[i].level,
+                    upgradeReaderList[i].val0, upgradeReaderList[i].val1, upgradeReaderList[i].val2, upgradeReaderList[i].val3,
+                     upgradeReaderList[i].val4, upgradeReaderList[i].val5, upgradeReaderList[i].val6, upgradeReaderList[i].val7));
+            }
+        }
+
+        bothgradeList.Sort((a, b) => a.level.CompareTo(b.level));
+
+        upgradeChapterLen.Add(0);
+        downgradeChapterLen.Add(0);
+        bothgradeChapterLen.Add(0);
+        for (int i=1;i<upgradeList.Count;i++)
+        {
+            if (upgradeList[i - 1].level != upgradeList[i].level)
+            {
+                upgradeChapterLen.Add(i);
+                Debug.Log(upgradeChapterLen[upgradeList[i - 1].level]);
+            }
+        }
+        for (int i = 1; i < downgradeList.Count; i++)
+        {
+            if (downgradeList[i - 1].level != downgradeList[i].level)
+            {
+                downgradeChapterLen.Add(i);
+                Debug.Log(downgradeChapterLen[downgradeList[i - 1].level]);
+            }
+        }
+        for (int i = 1; i < bothgradeList.Count; i++)
+        {
+            if (bothgradeList[i - 1].level != bothgradeList[i].level)
+            {
+                bothgradeChapterLen.Add(i);
+                Debug.Log(bothgradeChapterLen[bothgradeList[i - 1].level]);
+            }
+        }
+
         
     }
 
@@ -57,7 +131,31 @@ public class randomResultManager : MonoBehaviour
 
     public GameObject cancleBtn;
 
+    private int[] curOpt = {0, 0, 0 }; //선택시, 작동할 동작
+    
     private Skill[,] skillArr = new Skill[3, 2];
+    private int[,,] infoArr = new int[3, 3, 2]; //강화될 캐릭터의 idx, statType, val
+
+    private int[] randomCharacterArr = { -1, -1, -1 };
+    private int[] randomValArr = { -1,-1,-1 };
+    List<int> randomList = new List<int>();
+    private int randomLen;
+
+    public List<upgradeReader> upgradeReaderList = new List<upgradeReader>();
+
+    public List<int> upgradeChapterLen = new List<int>();
+    public List<int> downgradeChapterLen = new List<int>();
+    public List<int> bothgradeChapterLen = new List<int>();
+
+    public List<upgradePacket> upgradeList = new List<upgradePacket>();
+    public List<upgradePacket> downgradeList = new List<upgradePacket>();
+    public List<upgradePacket> bothgradeList = new List<upgradePacket>();
+
+    public void RandomResultOnOff(bool onOff)
+    {
+        if (onOff) { this.transform.position = new Vector3(-500f, 0f, 0f); }
+        else this.transform.position = new Vector3(-1000f,500f,0f) ;
+    }
 
     public void hoverInCancleBtn() { }
     public void hoverOutCancleBtn() { }
@@ -68,7 +166,112 @@ public class randomResultManager : MonoBehaviour
         resultObj[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
     }
     public void hoverOutResultObj(int idx) {
-        resultObj[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
+        resultObj[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+    }
+
+    public void initRandomArr() {
+        randomList.Clear();
+        randomLen = 0; 
+        for (int i = 0; i < randomValArr.Length; i++) randomValArr[i] = -1;
+
+        for (int i = 0; i < randomCharacterArr.Length; i++) randomCharacterArr[i] = -1;
+    }
+    public void getRandomCharacter(int dupMax) //존재하는 캐릭터로 중복
+    {
+        int randomLen = 0;
+        int[] existCharacterArr = { -1, -1, -1, -1 };
+
+        for (int i = 0; i < 4; i++)
+        {
+            if (CharacterManager.Instance.getCharacter(i) != null)
+            {
+                for(int j = 0; j < dupMax; j++) { randomList.Add(i + j * 4); }
+                randomLen += dupMax;
+            }
+        }
+
+        for (int i = randomLen - 1; i > 0; i--)
+        {
+            int k= Random.Range(0, i+1);
+            int temp = randomList[k];
+            randomList[k] = randomList[i];
+            randomList[i] = temp;
+        }
+        randomCharacterArr[0] = randomList[0];
+        randomCharacterArr[1] = randomList[1];
+        randomCharacterArr[2] = randomList[2];
+    }
+
+    public void getRandomInfo(int depth, int eventType)
+    {
+        randomList.Clear();
+        
+        if(eventType == 0) {
+            for (int i = upgradeChapterLen[depth]; i <upgradeChapterLen[depth+1];i++ ) {
+                randomList.Add(i);
+            }
+        }
+        if (eventType == 1)
+        {
+            for (int i = bothgradeChapterLen[depth]; i < bothgradeChapterLen[depth + 1]; i++)
+            {
+                randomList.Add(i);
+            }
+        }
+        if (eventType == 2)
+        {
+            for (int i = downgradeChapterLen[depth]; i < downgradeChapterLen[depth + 1]; i++)
+            {
+                randomList.Add(i);
+            }
+        }
+        for (int i = randomList.Count - 1; i > 0; i--)
+        {
+            int k = Random.Range(0, i + 1);
+            int temp = randomList[k];
+            randomList[k] = randomList[i];
+            randomList[i] = temp;
+        }
+
+        upgradePacket tempPacket = new upgradePacket(0,0,0,0,0,0,0,0,0,0);
+        for (int i = 0; i < 3; i++)
+        {
+            if (eventType == 0) tempPacket = upgradeList[randomList[i]];
+            if (eventType == 1) tempPacket = bothgradeList[randomList[i]];
+            if (eventType == 2) tempPacket = downgradeList[randomList[i]];
+            for (int j = 0; j < 3; j++)
+            {
+                infoArr[i, j, 0] = tempPacket.val[j * 2];
+                infoArr[i, j, 1] = tempPacket.val[j * 2 + 1];
+            }
+        }
+    }
+
+    public void makeRandomCharacterInfo()
+    {
+        initRandomArr();
+        getRandomCharacter(3);
+        getRandomInfo(1,1);
+        for (int i = 0; i < 3; i++)
+        {
+            if (randomCharacterArr[i] >= 0)
+            {
+                printCharacterInfo(i, CharacterManager.Instance.getCharacter(randomCharacterArr[i] % 4));//, 0,10,1,10010,2,-10010);
+            }
+        }
+        RandomResultOnOff(true);
+    }
+
+    public void makeRandomSkillUpgrade()
+    {
+        initRandomArr();
+        getRandomCharacter(2); //스킬 강화 Max면 안되도록 변경해야함;;
+
+        for (int i=0;i<3;i++)
+        {
+            printCharacterSkill(i, CharacterManager.Instance.getCharacter(randomCharacterArr[i] % 4), 
+                randomCharacterArr[i] / 4);
+        }
     }
 
     public void setChoiceNum(int idx)
@@ -130,7 +333,12 @@ public class randomResultManager : MonoBehaviour
         resultSkillOutline[idx * 2].GetComponent<SpriteRenderer>().enabled = true;
         resultSkillOutline[idx * 2 + 1].GetComponent<SpriteRenderer>().enabled = true;
 
-        skillArr[idx, 0] = character.getDestiny().findSkill(character.getSkillIdx(skillIdx));
+        resultSkillObj[idx * 2].transform.localPosition = new Vector3(-18f, -8f, 0f);
+        resultSkillObj[idx * 2 + 1].transform.localPosition = new Vector3(18f, -8f, 0f);
+        resultSkillOutline[idx * 2].GetComponent<SpriteRenderer>().sprite = outlineSprite[0];
+        resultSkillOutline[idx * 2 + 1].GetComponent<SpriteRenderer>().sprite = outlineSprite[0];
+
+        skillArr[idx, 0] = character.skillUse(skillIdx);//character.getDestiny().findSkill(character.getSkillIdx(skillIdx));
         skillArr[idx, 1] = character.getDestiny().findSkill(character.getSkillIdx(skillIdx + 2));
 
         resultSkillObj[idx * 2].GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getSkillImage(skillArr[idx, 0]);
@@ -151,8 +359,9 @@ public class randomResultManager : MonoBehaviour
         ToolBarManager.Instance.toolBarOnOff(0);
     }
 
-    public void printCharacterInfo(int idx, Character character, int infoType0, long val0, int infoType1, long val1, int infoType2, long val2 )
+    public void printCharacterInfo(int idx, Character character)//, int infoType0, long val0, int infoType1, long val1, int infoType2, long val2 )
     {
+        /*
         //item Off, character off
         resultSprites[idx].enabled = false;
         resultTitle[idx].text = "";
@@ -169,26 +378,76 @@ public class randomResultManager : MonoBehaviour
 
         resultAnim[idx].runtimeAnimatorController = character.getAnimator(true);
         resultText[idx].text = "";
+        */
 
-        if(val0 != 0)
+        resultSprites[idx].enabled = false;
+        resultTitle[idx].text = "";
+        resultText[idx].text = "";
+
+        //skill active
+        resultAnim[idx].runtimeAnimatorController = character.getAnimator(true);
+
+        resultSkillObj[idx * 2].GetComponent<SpriteRenderer>().enabled = true;
+        resultSkillObj[idx * 2 + 1].GetComponent<SpriteRenderer>().enabled = true;
+        resultSkillObj[idx * 2].GetComponent<BoxCollider2D>().enabled = true;
+        resultSkillObj[idx * 2 + 1].GetComponent<BoxCollider2D>().enabled = true;
+        resultSkillOutline[idx * 2].GetComponent<SpriteRenderer>().enabled = true;
+        resultSkillOutline[idx * 2 + 1].GetComponent<SpriteRenderer>().enabled = true;
+
+        resultSkillObj[idx * 2].transform.localPosition = new Vector3(-14f, -8f, 0f);
+        resultSkillObj[idx * 2 + 1].transform.localPosition = new Vector3(14f, -8f, 0f);
+        resultSkillOutline[idx * 2].GetComponent<SpriteRenderer>().sprite = outlineSprite[0];
+        resultSkillOutline[idx * 2 + 1].GetComponent<SpriteRenderer>().sprite = outlineSprite[0];
+
+        skillArr[idx, 0] = character.skillUse(0);//character.getDestiny().findSkill(character.getSkillIdx(skillIdx));
+        skillArr[idx, 1] = character.skillUse(1);
+
+        resultSkillObj[idx * 2].GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getSkillImage(skillArr[idx, 0]);
+        resultSkillObj[idx * 2 + 1].GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getSkillImage(skillArr[idx, 1]);
+
+        resultSkillArrowObj[idx].enabled = false;
+        resultSkillText[idx].text = "";
+
+        for (int i=0;i<3;i++)
         {
-            resultText[idx].text += changeStatToString(infoType0, character, val0);
+            if(infoArr[idx, i, 0] < 0 ) { break; }
+
+            if (i > 0) resultSkillText[idx].text += "\n<size=15>\n</size>";
+            if (infoArr[idx, i, 1] > 10000)     resultSkillText[idx].text += changeStatToString(infoArr[idx, i, 0], character, infoArr[idx, i, 1] - 10000, true);
+            else if (infoArr[idx, i, 1] < -10000) resultSkillText[idx].text += changeStatToString(infoArr[idx, i, 0], character, infoArr[idx, i, 1] + 10000, true);
+            else resultSkillText[idx].text += changeStatToString(infoArr[idx, i, 0], character, infoArr[idx, i, 1], false);
+        }
+        /*
+        if (val0 != 0)
+        {
+            if(val0 > 10000) resultText[idx].text += changeStatToString(infoType0, character, val0 - 10000, true);
+            else if(val0 < -10000) resultText[idx].text += changeStatToString(infoType0, character, val0 + 10000, true);
+            else resultText[idx].text += changeStatToString(infoType0, character, val0, false);
         }
         if (val1 != 0)
         {
-            resultText[idx].text += "\n" + changeStatToString(infoType1, character, val1);
+            resultText[idx].text += "\n<size=15>\n</size>";
+            if (val1 > 10000) resultText[idx].text += changeStatToString(infoType1, character, val1 - 10000, true);
+            else if (val1 < -10000) resultText[idx].text += changeStatToString(infoType1, character, val1 + 10000, true);
+            else resultText[idx].text += changeStatToString(infoType1, character, val1, false);
         }
         if (val2 != 0)
         {
-            resultText[idx].text += "\n" + changeStatToString(infoType2, character, val2);
+            resultText[idx].text += "\n<size=15>\n</size>";
+            if (val2 > 10000) resultText[idx].text += changeStatToString(infoType2, character, val2 - 10000, true);
+            else if (val2 < -10000) resultText[idx].text += changeStatToString(infoType2, character, val2 + 10000, true);
+            else resultText[idx].text += changeStatToString(infoType2, character, val2, false);
         }
+        */
     }
-    public string changeStatToString(int opt, Character character, long changeVal)
+    public string changeStatToString(int opt, Character character, long changeVal, bool percent)
     {
         // 0 : 체력 1 : 최대 체력 4: 방어도 5: 공격력 6:필연성 7:스피드
         // => 공격력, 마법감응력, 스피드, 방어도, HP, 최대 HP
 
         long initVal = 0;
+        long originChangeVal = changeVal;
+        
 
         if (opt == 0) {
             opt = 4;
@@ -214,22 +473,43 @@ public class randomResultManager : MonoBehaviour
             opt = 2;
             initVal = character.getSpeed();
         }
-        string returnString = "<color=#" + TalkManager.Instance.getAddValColor(opt) + ">" + TalkManager.Instance.getDesc(ToolBarManager.Instance.getStatTitleIdx(opt)) + "</color>\n";
-        
-        if (changeVal > 0) { 
-            returnString += "<color=#8CFF64>" + initVal.ToString() + " -> " + (initVal + changeVal).ToString() + "</color>"; 
-        }
-        else if(changeVal < 0 ){
-            returnString += "<color=#FF6464>";
 
-            returnString += initVal.ToString() + " -> ";
-            if (initVal + changeVal >= 0) returnString += (initVal + changeVal).ToString();
+        if (percent) { changeVal = initVal * changeVal / 100; }
+        string returnString = "<color=#" + TalkManager.Instance.getAddValColor(opt) + ">" + TalkManager.Instance.getDesc(ToolBarManager.Instance.getStatTitleIdx(opt)) + "</color>\n";
+
+        if (originChangeVal > 0)
+        {
+            if (opt < 3 && initVal + changeVal > 99) //능력치 3개고, max넘을 경우
+            {
+                returnString += "<color=#8CFF64>" + initVal.ToString() + " -> 99";
+            }
+            else
+            {
+                returnString += "<color=#8CFF64>" + initVal.ToString() + " -> " + (initVal + changeVal).ToString();
+            }
+
+            returnString += " (+" + originChangeVal.ToString();
+        }
+        else if (originChangeVal < 0) 
+        {
+            returnString += "<color=#FF6464>" + initVal.ToString() + " -> ";
+            if (opt > 3 && initVal + changeVal < 1) // hp or maxHp
+            {
+                returnString += "1";
+            }
+            else if (initVal + changeVal >= 0)
+            {
+                returnString += (initVal + changeVal).ToString();
+            }
             else { returnString += "0"; }
 
-            returnString += "</color>";
+            returnString += " (" + originChangeVal.ToString();
+           
         }
 
-       
+        if (percent) returnString += "%";
+        returnString += ")</color>";
+
         return returnString;
     }
 
