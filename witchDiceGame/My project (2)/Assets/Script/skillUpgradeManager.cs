@@ -69,7 +69,7 @@ public class skillUpgradeManager : MonoBehaviour
     {
         if (jsonDataManager.Instance.getUpgradeSkillIdx(idx) >= 0)
         {
-            characterTemp.setSkillIdx(jsonDataManager.Instance.getUpgradeSkillIdx(idx), 2 + jsonDataManager.Instance.getUpgradeSkillIdx(idx));
+            //characterTemp.setSkillIdx(jsonDataManager.Instance.getUpgradeSkillIdx(idx), 2 + jsonDataManager.Instance.getUpgradeSkillIdx(idx));
             characterTemp.upgradeSkill(2 + jsonDataManager.Instance.getUpgradeSkillIdx(idx));
             if (jsonDataManager.Instance.getUpgradeSkillDiceActive(idx) == 1)
             {
@@ -117,15 +117,13 @@ public class skillUpgradeManager : MonoBehaviour
         curCharacterArr[0] = CharacterManager.Instance.makeCurCharacter(0);
         curCharacterArr[1] = CharacterManager.Instance.makeCurCharacter(1);
 
-        skillButton[0].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_"
-               + new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(0)).getSkillName());
-        skillButton[1].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_"
-            + new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(1)).getSkillName());
+        skillButton[0].GetComponent<SpriteRenderer>().sprite = new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(0)).getSprite(1);
+        skillButton[1].GetComponent<SpriteRenderer>().sprite = new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(1)).getSprite(1);
 
         if (curSkill >= 0)
         {
-            curSelectSkillObj.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_"
-                + new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(curSkill)).getSkillName());
+            curSelectSkillObj.GetComponent<SpriteRenderer>().sprite =
+                new Skill(curCharacterArr[curCharacter].getDestiny().findSkill(curSkill)).getSprite(1);
         }
         else
         {
@@ -236,7 +234,7 @@ public class skillUpgradeManager : MonoBehaviour
     public void hoverInCharacter(int idx)
     {
         if (curCharacterArr[idx] != null) {
-            if (idx == curCharacter)
+            if (idx != curCharacter)
             {
                 ToolBarManager.Instance.setToolBarStat(7 + idx);
             }

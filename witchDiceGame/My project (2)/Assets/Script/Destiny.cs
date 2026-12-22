@@ -66,6 +66,8 @@ public class Destiny
         for (int i=0;i<10;i++)
         {
             this.skillArr[i] = new Skill(skillSet[i]);
+            this.skillArr[i].setSkillUpgradeNum( i/2 );
+            if (i >= 4 && this.skillArr[i].getSkillIdx() == 0) this.skillArr[i - 2].setSkillUpgradeNum(999);
             this.skillIdx[i] = this.skillArr[i].getSkillIdx();
         }
 
@@ -86,6 +88,18 @@ public class Destiny
         this.skinArr[3] = destinyReader.Skin3;
         //diceToArr();
     }
+    public int getMaxSkillIdx(int idx)
+    {
+        for (int i=0;i<4;i++)
+        {
+            if (skillArr[i * 2 + 2 + idx].getSkillIdx() == 0)
+            {
+                return i * 2 + idx;
+            }
+        }
+        return 8 + idx;
+    }
+
     public long getArmor()
     {
         return this.armor;

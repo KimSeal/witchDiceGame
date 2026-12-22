@@ -135,8 +135,8 @@ public class LibraryManager : MonoBehaviour
         {
             Destiny destinyTemp = CharacterManager.Instance.getDestiny(idx);
             characterFace.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + destinyTemp.getName() + "_face");
-            characterSkillButton[0].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + destinyTemp.getSkill(0).getSkillName());
-            characterSkillButton[1].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + destinyTemp.getSkill(1).getSkillName());
+            characterSkillButton[0].GetComponent<SpriteRenderer>().sprite = destinyTemp.getSkill(0).getSprite(1);
+            characterSkillButton[1].GetComponent<SpriteRenderer>().sprite = destinyTemp.getSkill(1).getSprite(1);
             characterInfo[0].GetComponent<TextMeshPro>().text = destinyTemp.maxHp.ToString();
             characterInfo[1].GetComponent<TextMeshPro>().text = destinyTemp.phyAtk.ToString();
             characterInfo[2].GetComponent<TextMeshPro>().text = destinyTemp.magAtk.ToString();

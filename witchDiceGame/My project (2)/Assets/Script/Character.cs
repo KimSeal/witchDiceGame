@@ -222,7 +222,23 @@ public abstract class Character
     }
     public void upgradeSkill(int skillIdx)
     {
-        if(skillIdx>=0) skillArr[skillIdx % 2] = new Skill(destiny.findSkill(skillIdx)); //짝수면 0번 스킬 홀수면 1번스킬 강화
+        if (skillIdx >= 0)
+        {
+            this.skillIdx[skillIdx % 2] = skillIdx;
+            //int upgradeNum = skillUse(skillIdx % 2).getSkillUpgradeNum();
+            skillArr[skillIdx % 2] = new Skill(destiny.findSkill(skillIdx)); //짝수면 0번 스킬 홀수면 1번스킬 강화
+
+            /*
+            if (skillIdx == getDestiny().getMaxSkillIdx(skillIdx % 2))
+            {
+                skillArr[skillIdx % 2].setSkillUpgradeNum(999);
+            }
+            else
+            {
+                skillArr[skillIdx % 2].setSkillUpgradeNum(upgradeNum + 1);
+            }
+            */
+        }
     }
     public void skillDiceUpgrade(int idx, int val0, int val1, int val2, int val3)
     {
@@ -383,11 +399,12 @@ public abstract class Character
     {
         return skillArr[selNum];//destiny.findSkill(skillIdx[selNum]);
     }
+    /*
     public string getSkillName(int selNum)
     {
         return skillUse(selNum).getSkillName();
     }
-
+    */
     public int getSkillVal(int selNum, int idx) {
         return skillUse(selNum).getVal(idx);
     }

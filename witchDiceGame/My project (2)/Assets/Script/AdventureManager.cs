@@ -826,8 +826,16 @@ public class AdventureManager : MonoBehaviour
     {
         if (Input.GetKeyUp(KeyCode.Space))
         {
-            randomResultManager.Instance.makeRandomCharacterInfo();
+            randomResultManager.Instance.makeRandomCharacterInfo(1,1);
             //jumpTest();
+        }
+        if (Input.GetKeyUp(KeyCode.Z))
+        {
+            randomResultManager.Instance.makeRandomSkillUpgrade();
+        }
+        if (Input.GetKeyUp(KeyCode.X))
+        {
+            randomResultManager.Instance.makeItemUpgrade();
         }
     }
 
@@ -2117,21 +2125,21 @@ public class AdventureManager : MonoBehaviour
                     //for(int i=0;i<4;i++) CharacterManager.Instance.emptyEnemyCharacter(i); //돌아오면 적군 캐릭터 모두 없애기
 
                     adventureNPC.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
-                    
+
                     if (curDiceEventPacket.getItemExist() == 0)
                     {
+                        yield return new WaitUntil(() => !randomResultManager.Instance.getActive()); //전투 종료후 보상 있으면서, random 보상있으면 대기 
                         TalkManager.Instance.setDescClickLock(true);
                         TalkManager.Instance.setDescString("   ");
-                       
                     }
                     else
                     {
+                        yield return new WaitUntil(() => !randomResultManager.Instance.getActive()); //전투 종료후 보상 있으면서, random 보상있으면 대기 
                         TalkManager.Instance.setDescIdx(16);
                     }
                     //selectInfo.GetComponent<TextMeshPro>().text = TalkManager.Instance.getDesc(16);
                 }
 
-                
 
                 if (curDiceEventPacket.getItemExist() == 1) { //이벤트 결과로 정해진 아이템을 준다.
                     resultObj.SetActive(true);
@@ -2741,6 +2749,7 @@ public class AdventureManager : MonoBehaviour
         giveUpChk = true;
         gameOverChk = true;
         activeGiveUpBoard(false);
+        randomResultManager.Instance.RandomResultOnOff(false);
         //CameraManager.Instance.updateInitPosition(new Vector3(-1500f, 500f, CameraManager.Instance.cameraPointZ()));
         //CameraManager.Instance.resultScreenActive(0);
     }
@@ -2780,8 +2789,8 @@ public class AdventureManager : MonoBehaviour
             resultCharacterSkillUIEntity.GetComponent<SpriteRenderer>().sprite = resultCharacterSkillUIBackground[idx];
             resultCharacterSkill[0] = resultCharacter[idx].skillUse(0);
             resultCharacterSkill[1] = resultCharacter[idx].skillUse(1);
-            resultCharacterSkillUI[0].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + resultCharacterSkill[0].getSkillName());
-            resultCharacterSkillUI[1].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + resultCharacterSkill[1].getSkillName());
+            resultCharacterSkillUI[0].GetComponent<SpriteRenderer>().sprite = resultCharacterSkill[0].getSprite(0);
+            resultCharacterSkillUI[1].GetComponent<SpriteRenderer>().sprite = resultCharacterSkill[1].getSprite(0); 
         }
     }
     public void clickResultItem(int idx)
@@ -2838,6 +2847,7 @@ public class AdventureManager : MonoBehaviour
                     characterSkillUpdate(-1);
                     updateCharacterFace();
                 }
+                //randomResultManager.Instance.makeRandomSkillUpgrade();
             }
             else
             {

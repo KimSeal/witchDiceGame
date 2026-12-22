@@ -151,7 +151,6 @@ public class TakeSkillPacket //각각이 공격 하나하나에 대한 Packet
 
 public class Skill 
 {
-
     public int SkillIdx;
     public string SkillName;
     public int NeedDiceNum;
@@ -177,6 +176,8 @@ public class Skill
     public int SpecialVal;
 
     public int[] extraDesc = new int[3];
+
+    public int skillUpgradeNum;
 
     public Skill(SkillReader skillReader)
     {
@@ -211,6 +212,8 @@ public class Skill
         this.extraDesc[0] = skillReader.ExtraDesc0;
         this.extraDesc[1] = skillReader.ExtraDesc1;
         this.extraDesc[2] = skillReader.ExtraDesc2;
+
+        this.skillUpgradeNum = 0;
     }
     public Skill(Skill skillReader)
     {
@@ -240,7 +243,12 @@ public class Skill
         this.SpecialVal = skillReader.SpecialVal;
 
         for(int i=0;i<extraDesc.Length;i++) extraDesc[i] = skillReader.extraDesc[i];
+    
+        skillUpgradeNum = skillReader.skillUpgradeNum;
     }
+
+    public int getSkillUpgradeNum() { return skillUpgradeNum; }
+    public void setSkillUpgradeNum(int idx) { skillUpgradeNum = idx; }
 
     public int getExtraDesc(int idx) { return this.extraDesc[idx]; }
 
@@ -270,9 +278,29 @@ public class Skill
     {
         this.NeedDiceNum = idx;
     }
+
+    public Sprite getSprite(int noImageOpt) //noimage -> 
+    {
+        if (Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + SkillName) == null)
+        {
+            if (noImageOpt == 1)
+            {
+                return Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_noImage");
+            }
+            else if(noImageOpt == 0)
+            {
+                return Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_none");
+            }
+        }
+        return Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + SkillName);
+    }
+
     public string getSkillName()
     {
-        return this.SkillName;
+        string returnString = this.SkillName;
+        if(skillUpgradeNum == 999) { returnString += "(MAX)"; }
+        else if(skillUpgradeNum > 0) { returnString += "(+" + skillUpgradeNum.ToString() + ")"; }
+        return returnString;
     }
     // Start is called before the first frame update
     public int getTargetNum()

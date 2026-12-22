@@ -87,7 +87,7 @@ public class CharacterManager : MonoBehaviour
 
         return temp;
     }
-
+    /*
     public Sprite getSkillImage(Skill skillTemp)
     {
         if(Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillTemp.getSkillName()) != null)
@@ -96,7 +96,7 @@ public class CharacterManager : MonoBehaviour
         }
         return Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_none"); 
     }
-
+    */
     public Skill getSkillListDesc(int idx)
     {
         return skillList[idx];//skillList[idx].Command[jsonDataManager.Instance.getLanguage()];

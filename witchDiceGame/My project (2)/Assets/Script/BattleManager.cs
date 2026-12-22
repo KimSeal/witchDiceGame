@@ -661,11 +661,12 @@ public class BattleManager : MonoBehaviour
         a -= 4;
         return enemyDiceTake[a];
     }
+    /*
     public string getSkillName(int skillIdx)
     {
         return myCharacter[skillIdx / 10].skillUse(skillIdx % 10).getSkillName();
     }
-
+    */
     int bossResult = 0;
     int bossPhase = 0;
     int lastMeet = 0;
@@ -2633,17 +2634,15 @@ public class BattleManager : MonoBehaviour
         else if (characterIdx >= 4 && characterIdx < 8) { thisSkill = enemyCharacter[characterIdx - 4].skillUse(skillIdx); }
 
         ToolBarManager.Instance.toolbar2Update(thisSkill);
-
-        if (Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + thisSkill.getSkillName()) != null)
-        {
-            upDownManager.Instance.skillDescUpdate(thisSkill.getSkillName(), thisSkill.getNeedDice(0), thisSkill.getNeedDice(1),
-            thisSkill.getNeedDice(2), thisSkill.getNeedDice(3), thisSkill.getSkillName(), thisSkill.getCommand());
-        }
+        upDownManager.Instance.skillDescUpdate(thisSkill);
+        
+        /*
         else
         {
             upDownManager.Instance.skillDescUpdate("noImage", thisSkill.getNeedDice(0), thisSkill.getNeedDice(1),
             thisSkill.getNeedDice(2), thisSkill.getNeedDice(3), thisSkill.getSkillName(), thisSkill.getCommand());
         }
+        */
     }
     void deleteSkillCommand()
     {
@@ -2695,7 +2694,6 @@ public class BattleManager : MonoBehaviour
 
             //스킬 이미지를 각 주사위에 배치
             int curDiceNum = 0;
-            string skillNameTake = "";
             for (int i = 0; i < 4; i++)  //아군 주사위 배치
             {
                 if (myDice[i] == null || getCharacter(i) == null || getCharacter(i).getCurState() != 0) continue;
@@ -2708,13 +2706,8 @@ public class BattleManager : MonoBehaviour
                 else
                 {
                     myFireObj[curDiceNum / 10, curDiceNum % 10].Play(true);
-                    skillNameTake = myCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSkillName();
-                    if (Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillNameTake) == null)
-                    {
-                        skillNameTake = "noImage";
-                    }
                     shakeObject(myDiceUI[i]);
-                    myDiceUI[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillNameTake);
+                    myDiceUI[i].GetComponent<SpriteRenderer>().sprite = myCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(1);
                     yield return new WaitForSeconds(0.2f);
                 }
 
@@ -2731,13 +2724,8 @@ public class BattleManager : MonoBehaviour
                 else
                 {
                     enemyFireObj[curDiceNum / 10, curDiceNum % 10].Play(true);
-                    skillNameTake = enemyCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSkillName();
-                    if (Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillNameTake) == null)
-                    {
-                        skillNameTake = "noImage";
-                    }
                     shakeObject(enemyDiceUI[i]);
-                    enemyDiceUI[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillNameTake);
+                    enemyDiceUI[i].GetComponent<SpriteRenderer>().sprite = enemyCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(1);
                     yield return new WaitForSeconds(0.2f);
                 }
             }
@@ -2791,8 +2779,9 @@ public class BattleManager : MonoBehaviour
                 else
                 {
                     int curDiceNum = myDiceTake[i];
-                    string skillNameTake = myCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSkillName();
-                    myDiceUI[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillNameTake);
+                    //string skillNameTake = myCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSkillName();
+                    myDiceUI[i].GetComponent<SpriteRenderer>().sprite = myCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(1);
+                        //Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillNameTake);
                 }
 
                 if (enemyCharacter[i] == null || enemyCharacter[i].getCurState() != 0) enemyDiceUI[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
@@ -2800,8 +2789,9 @@ public class BattleManager : MonoBehaviour
                 else
                 {
                     int curDiceNum = enemyDiceTake[i];
-                    string skillNameTake = enemyCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSkillName();
-                    enemyDiceUI[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillNameTake);
+                   // string skillNameTake = enemyCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSkillName();
+                    enemyDiceUI[i].GetComponent<SpriteRenderer>().sprite = enemyCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(1);
+                        //Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillNameTake);
                 }
             }
         }
@@ -3303,8 +3293,8 @@ public class BattleManager : MonoBehaviour
             int diceNumTemp = myDiceTake[idx]; //죽은 캐릭터가 지니고 있는 주사위를 사용한 스킬 들 해제
 
 
-            upDownManager.Instance.skillIconUpdate(idx * 2, "none2");
-            upDownManager.Instance.skillIconUpdate(idx * 2 + 1, "none2");
+            upDownManager.Instance.skillIconUpdate(idx * 2, Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_none2"));
+            upDownManager.Instance.skillIconUpdate(idx * 2 + 1, Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_none2"));
             upDownManager.Instance.changeUnderSkillCover(idx, false);
             upDownManager.Instance.setSkillCoolTimeCover(idx * 2, false, true);
             upDownManager.Instance.setSkillCoolTimeCover(idx * 2+1, false, true);
@@ -5439,6 +5429,7 @@ public class BattleManager : MonoBehaviour
         int result = itemManager.Instance.getItemResult(resultItem[i].getType(), resultItem[i].getIdx());
         if (result == 0)
         {
+            //randomResultManager.Instance.makeItemUpgrade();
             SoundManager_Sfx.Instance.playSound(4);
             resultObj_all.transform.position = new Vector3(0f, 300f, resultObj_all.transform.position.z);
             bosang_click = false;
@@ -6030,18 +6021,11 @@ public class BattleManager : MonoBehaviour
             {
                 if (myCharacter[i] != null && myCharacter[i].getCurState() == 0)
                 {
-                    if (Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + myCharacter[i].getSkillName(j)) != null)
-                    {
-                        upDownManager.Instance.skillIconUpdate(i * 2 + j, myCharacter[i].getSkillName(j));
-                    }
-                    else
-                    {
-                        upDownManager.Instance.skillIconUpdate(i * 2 + j, "noImage");
-                    }
+                    upDownManager.Instance.skillIconUpdate(i * 2 + j, myCharacter[i].skillUse(j).getSprite(1));
                 }
                 else
                 {
-                    upDownManager.Instance.skillIconUpdate(i * 2 + j, "none2");
+                    upDownManager.Instance.skillIconUpdate(i * 2 + j, Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_none2"));
                 }
             }
         }

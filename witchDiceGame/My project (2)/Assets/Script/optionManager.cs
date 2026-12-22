@@ -296,6 +296,8 @@ public class optionManager : MonoBehaviour
         optionBackBoard.SetActive(false);
         AdventureReadyManager.Instance.activeLevelSelect(false);
         AdventureReadyManager.Instance.updateWarningImage();
+
+        if (randomResultManager.Instance.getActive()) randomResultManager.Instance.RandomResultOnOff(true);
     }
 
     public void changeOption(int idx)

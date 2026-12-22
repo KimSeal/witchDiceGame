@@ -1922,6 +1922,17 @@ public class upDownManager : MonoBehaviour
         ToolBarManager.Instance.toolBarOnOff(0);
     }
 
+    public void randomResultStart()
+    {
+        resetUI();
+        lockState = 3;
+    }
+    public void randomResultEnd()
+    {
+        lockState = 0;
+        setItemTypeButtonLock(false);
+    }
+
     public void activeBattleStart(bool onOff)
     {
         underBattleButton.SetActive(onOff);
@@ -2531,6 +2542,39 @@ public class upDownManager : MonoBehaviour
         itemManager.Instance.click_itemType_selectButton(idx);
     }
 
+    public void skillDescUpdate(Skill skill)
+    {
+        underHoverBar[1].GetComponent<Image>().sprite = skill.getSprite(1);
+        int[] arrNum = new int[4];
+        for(int i=0;i<4;i++) arrNum[i] = skill.getNeedDice(i);
+
+        for (int i = 0; i < 4; i++)
+        {
+            underHoverBar[2 + i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_" + arrNum[i].ToString());
+
+            if (lockState == 1)
+            {
+                underSkillDiceDescImage[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/needDice_" + arrNum[i].ToString());
+                if (arrNum[i] <= 6 && arrNum[i] >= 1) underSkillDiceDescText[i].text = arrNum[i].ToString() + " " + TalkManager.Instance.getDesc(99);
+                else if (arrNum[i] == 7) underSkillDiceDescText[i].text = TalkManager.Instance.getDesc(27);
+                else if (arrNum[i] == 8) underSkillDiceDescText[i].text = TalkManager.Instance.getDesc(28);
+                else if (arrNum[i] == 9) underSkillDiceDescText[i].text = TalkManager.Instance.getDesc(29);
+                else if (arrNum[i] >= 11 && arrNum[i] <= 16) underSkillDiceDescText[i].text = (arrNum[i] % 10).ToString() + " " + TalkManager.Instance.getDesc(25);
+                else if (arrNum[i] >= 21 && arrNum[i] <= 26) underSkillDiceDescText[i].text = (arrNum[i] % 10).ToString() + " " + TalkManager.Instance.getDesc(26);
+                else underSkillDiceDescText[i].text = "";
+            }
+            else
+            {
+                underSkillDiceDescImage[i].GetComponent<Image>().sprite =
+                Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_test_empty");
+                underSkillDiceDescText[i].text = "";
+            }
+        }
+
+        underHoverBarTitle.text = skill.getSkillName();
+        underHoverBarDesc.text = skill.getCommand();
+    }
+
     public void skillDescUpdate(string pictureStr, int needDice0, int needDice1, int needDice2, int needDice3 ,string skillName, string skillCommand) {
         int[] arrNum = new int[4];
         arrNum[0] = needDice0; arrNum[1] = needDice1; arrNum[2] = needDice2; arrNum[3] = needDice3;
@@ -2564,10 +2608,9 @@ public class upDownManager : MonoBehaviour
         underHoverBarTitle.text = skillName;
         underHoverBarDesc.text = skillCommand;
     }
-    public void skillIconUpdate(int idx, string str)
+    public void skillIconUpdate(int idx, Sprite sprite)
     {
-        underSkillButton[idx].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + str);
-
+        underSkillButton[idx].GetComponent<Image>().sprite = sprite;
     }
     public string[] powerName = { "Reroll Origin", "Reroll", "Add", "Sub", "Copy", "Memory", "Swap" };
     
@@ -2601,13 +2644,9 @@ public class upDownManager : MonoBehaviour
 
         for (int i = 0; i < 4; i++)
         {
-
             if (BattleManager.Instance.getDiceTake(i) >= 0) {
-                if (Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + BattleManager.Instance.getSkillTake(i).getSkillName()) != null)
-                {
-                    bigDiceSkillButton[i].GetComponent<Image>().sprite =
-                        Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + BattleManager.Instance.getSkillTake(i).getSkillName());
-                }
+                bigDiceSkillButton[i].GetComponent<Image>().sprite =
+                        BattleManager.Instance.getSkillTake(i).getSprite(1);
             }
             else {
                 bigDiceSkillButton[i].GetComponent<Image>().sprite = BattleManager.Instance.getDiceSprite(0, i); 

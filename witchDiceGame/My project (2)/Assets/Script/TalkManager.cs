@@ -63,6 +63,7 @@ public class TalkManager : MonoBehaviour
     private string[] nameLanArr = new string[4];
     private string[] talkLanArr = new string[4];
 
+    private string[] saveDescArr = new string[4];
 
     private bool talkingChk = false;
     private bool descChk = false;
@@ -138,17 +139,23 @@ public class TalkManager : MonoBehaviour
         {
             clickFontSize(-1);
             curTalkIdx.GetComponent<TextMeshProUGUI>().text = "";
-            if (descClickLock)
-            {
-                characterTalkBack.GetComponent<Image>().color = new Color(48f, 38f, 38f);
-                characterTalk.GetComponent<TextMeshProUGUI>().color = new Color(255f, 255f, 255f);
-            }
-            else {
-                characterTalkBack.GetComponent<Image>().color = new Color(255f, 255f, 255f);
-                characterTalk.GetComponent<TextMeshProUGUI>().color = new Color(0f, 0f, 0f);
-            }
+            updateTalkByLock(descClickLock);
+
             descString = str;
             changeTalkState(1, true);
+        }
+    }
+
+    public void updateTalkByLock(bool onOff) {
+        if (onOff)
+        {
+            characterTalkBack.GetComponent<Image>().color = new Color(48f / 255f, 38f / 255f, 38f / 255f);
+            characterTalk.GetComponent<TextMeshProUGUI>().color = new Color(255f, 255f, 255f);
+        }
+        else
+        {
+            characterTalkBack.GetComponent<Image>().color = new Color(255f, 255f, 255f);
+            characterTalk.GetComponent<TextMeshProUGUI>().color = new Color(0f, 0f, 0f);
         }
     }
 
@@ -169,8 +176,21 @@ public class TalkManager : MonoBehaviour
             descLanArr[3] = descList[descIdx].CH;
             setDescString(getDesc(descIdx));
         }
-        
     }
+
+    public void saveLastDesc()
+    {
+        for (int i=0;i<descLanArr.Length;i++)
+        {
+            saveDescArr[i] = descLanArr[i];
+        }
+    }
+
+    public void setDescLastDesc()
+    {
+        setDescString(saveDescArr[jsonDataManager.Instance.getLanguage()]);
+    }
+
     public void setDescSelectText(adventureEvent curDiceEvent)
     {
         for (int i = 0; i < curDiceEvent.selectText.Length; i++)
@@ -863,8 +883,6 @@ public class TalkManager : MonoBehaviour
         }
 
         if (talkingChk) { //대화 필요
-            
-
             characterTalkBack.GetComponent<Image>().color = new Color(255f, 255f, 255f);
             characterTalk.GetComponent<TextMeshProUGUI>().color = new Color(0f, 0f, 0f);
             characterTalkBack.GetComponent<RectTransform>().anchoredPosition = new Vector3(0f, -548f, 0f);

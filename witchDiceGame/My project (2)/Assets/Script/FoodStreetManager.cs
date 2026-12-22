@@ -337,8 +337,8 @@ public class FoodStreetManager : MonoBehaviour
         foodInHand.GetComponent<SpriteRenderer>().sprite = foodInHandSpriteArr[curRemainFood];
         animAboutWoman();
 
-        skillObj[0].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + ailCharacter.skillUse(0).getSkillName());
-        skillObj[1].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + ailCharacter.skillUse(1).getSkillName());
+        skillObj[0].GetComponent<SpriteRenderer>().sprite = ailCharacter.skillUse(0).getSprite(1);
+        skillObj[1].GetComponent<SpriteRenderer>().sprite = ailCharacter.skillUse(1).getSprite(1);
     }
     public void animAboutWoman()
     {

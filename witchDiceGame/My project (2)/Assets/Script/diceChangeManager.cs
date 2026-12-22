@@ -310,7 +310,7 @@ public class diceChangeManager : MonoBehaviour
 
         for (int skillIdx = 0; skillIdx < 2; skillIdx++)
         {
-            skillObj[skillIdx].GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getSkillImage(CharacterManager.Instance.makeCurCharacter(curCharacter).skillUse(skillIdx));
+            skillObj[skillIdx].GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.makeCurCharacter(curCharacter).skillUse(skillIdx).getSprite(1);
         }
         hoverOutSkill();
         updateAll();

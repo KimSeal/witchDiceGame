@@ -175,6 +175,10 @@ public class itemManager : MonoBehaviour
     {
         return ItemExistArr[curSelectItemType, idx];
     }
+    public bool getItemExistArr(int type, int idx)
+    {
+        return ItemExistArr[type, idx];
+    }
 
     public int getItemNum(int itemType)
     {
@@ -577,7 +581,8 @@ public class itemManager : MonoBehaviour
         //스킬, 장비 이미지 업데이트
         for (int i = 0; i < 2; i++)
         {
-            characterSkill[i].GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + tempCharacter.getSkillName(i));
+            characterSkill[i].GetComponent<Image>().sprite = tempCharacter.skillUse(i).getSprite(1); 
+            //Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + tempCharacter.getSkillName(i));
         }
         for (int i = 0; i < 2; i++)
         {
@@ -1226,7 +1231,7 @@ public class itemManager : MonoBehaviour
         ItemArr[3, 5] = new Item(itemList[3][4]);
         */
         //test Sample
-        /*
+        
         for (int i = 0; i < 6; i++)
         {
             ItemExistArr[0, i] = true;
@@ -1235,7 +1240,7 @@ public class itemManager : MonoBehaviour
             ItemArr[3, i] = new Item(itemList[3][Random.Range(1, 32)]);
         }
         
-        */
+        
         /*
         ItemExistArr[3, 0] = true;
         ItemArr[3, 0] = new Item(itemList[3][8]);

@@ -148,7 +148,7 @@ public class Item
         if (type == 2 && this.durability > 0) returnString += "(+" + TalkManager.Instance.getDesc(141) + " " + this.durability + ")";
         for (int i = 0; i < 8; i++)
         {
-            string newString = "<color=##FF9AA5>" + this.getVal(i + val).ToString();
+            string newString = "<color=#FF9AA5>" + (this.getVal(i) + val).ToString();
             if (val > 0) {
                 newString += "(+" + val.ToString() + ")";
             }
