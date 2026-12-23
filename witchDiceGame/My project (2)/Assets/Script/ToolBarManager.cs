@@ -290,6 +290,8 @@ public class ToolBarManager : MonoBehaviour
     //(22, 23, 24), 25, 26, 27,28, 29, 30 
     //주사위 배치 가능여부 설명(배치가능, 사용중, 불가능), 모험중 캐릭터 선택, 주사위 변경 이벤트, auto 버튼 설명,cool time, 전투 보상 포기 버튼, 주사위 자동 배치 기능
     //31, 32, 33, 34(level select 효과 관련), 35(게임 오버창의 집 돌아가는 것 관련)
+    //36, 37, 38, 39, 40, 41, 42, 43, 44, 45(1번 특수 보상 이벤트 설명)
+    //46, 47, 48, 49, 50, 51, 52, 53, 54, 55(2번 특수 보상 이벤트 설명)
 
     private int[] toolBarStatTitleIdx = { 72, 73, 74, 83, 85, 124, 155 , 290, 290, 293,
                                         295, 295, 295, 299, 299, 302,304, 308, 271, 272};
@@ -299,11 +301,15 @@ public class ToolBarManager : MonoBehaviour
     private int[] toolBarTitleIdx = {   100, 102, 104, 106, 108, 110, 112, 114, 117, 119, 121,
                                      156,156,159, 161,163,165,167, 170,172,174, 178,
                                      183, 183, 183, 185, 190, 209, 247, 254, 256,
-                                    263, 265, 267, 269, 276};
+                                    263, 265, 267, 269, 276,
+                                320,321,322,323,324,325,326,327,328,329,
+                                330,331,332,333,334,335,336,337,338,339,};
     private int[] toolBarContentIdx = {101, 103, 105, 107, 109, 111, 113, 115 ,118, 120, 122,
                                      157,158,160, 162,164,166,168, 171,173,175, 179,
                                     180,181,182, 186, 191, 210,248, 255, 257,
-                                264,266,268,270, 277};
+                                264,266,268,270, 277 ,
+                                340,341,342,343,344,345,346,347,348,349,
+                                350,351,352,353,354,355,356,357,358,359,};
 
     private int[] toolBarItemTypeTitleIdx = { 78,79,80,81};
     private int[] toolBarItemTypeContentIdx = { 134,135,136, 137}; 
@@ -387,6 +393,7 @@ public class ToolBarManager : MonoBehaviour
         }
         toolBarImage.GetComponent<Image>().sprite = Resources.Load<Sprite>("sprite/TestSprite/extraUIButton/spr_knowButton");
         toolBarTitle.text = TalkManager.Instance.getDesc(toolBarTitleIdx[idx]);
+        Debug.Log(idx);
         toolBarDesc.text = TalkManager.Instance.getDesc(toolBarContentIdx[idx]);
         if (idx == 21) toolBarDesc.text += ("\n( $" + BattleManager.Instance.getRerollNeedGold().ToString() + ")");
     }

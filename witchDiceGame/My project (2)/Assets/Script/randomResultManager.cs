@@ -173,7 +173,7 @@ public class randomResultManager : MonoBehaviour
 
             TalkManager.Instance.saveLastDesc();
             TalkManager.Instance.setDescClickLock(true);
-            TalkManager.Instance.setDescString("3개중 1개를 선택하세요!");
+            TalkManager.Instance.setDescIdx(319);
         }
         else
         {
@@ -194,9 +194,37 @@ public class randomResultManager : MonoBehaviour
     public void hoverInResultObj(int idx)
     {
         resultObj[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 1);
+        if(curOpt[idx] == 0)
+        {
+            ToolBarManager.Instance.setToolBar(itemManager.Instance.getItemFromBag(3, randomCharacterArr[idx]));
+        }
+        if (curOpt[idx] == 1)
+        {
+            ToolBarManager.Instance.setToolBar(CharacterManager.Instance.getCharacter(randomCharacterArr[idx] % 4));
+            for (int i = 0; i < 3; i++)
+            {
+                if (infoArr[idx, i, 0] >= 0)
+                {
+                    ToolBarManager.Instance.setExtraToolbar(i, typeToExtraToolbarIdx(infoArr[idx, i, 0]));
+                }
+            }
+        }
     }
+
+    public int typeToExtraToolbarIdx(int idx) {
+        if (idx == 0) return 4;
+        if (idx == 1) return 5;
+
+        if (idx == 4) return 3;
+        if (idx == 5) return 0;
+        if (idx == 6) return 1;
+        if (idx == 7) return 2;
+        return -1;
+    }
+
     public void hoverOutResultObj(int idx) {
         resultObj[idx].GetComponent<SpriteRenderer>().material.SetInt("_Radius", 0);
+        ToolBarManager.Instance.toolBarOnOff(0);
     }
 
     public void initRandomArr() {
@@ -313,6 +341,30 @@ public class randomResultManager : MonoBehaviour
         }
         RandomResultOnOff(true);
     }
+    public void makeRandomCharacterInfo(int characterIdx, int depth, int eventType)
+    {
+        setChoiceNum(3);
+        initRandomArr();
+
+        randomCharacterArr[0] = characterIdx;
+        randomCharacterArr[1] = characterIdx + 4;
+        randomCharacterArr[2] = characterIdx + 8;
+
+        getRandomInfo(depth, eventType);
+
+        curOpt[0] = 1;
+        curOpt[1] = 1;
+        curOpt[2] = 1;
+
+        for (int i = 0; i < 3; i++)
+        {
+            if (randomCharacterArr[i] >= 0)
+            {
+                printCharacterInfo(i, CharacterManager.Instance.getCharacter(randomCharacterArr[i] % 4));//, 0,10,1,10010,2,-10010);
+            }
+        }
+        RandomResultOnOff(true);
+    }
 
     public void makeRandomSkillUpgrade()
     {
@@ -339,7 +391,7 @@ public class randomResultManager : MonoBehaviour
         }
         if (chk == 0)
         {
-            makeRandomCharacterInfo(1,1);
+            makeRandomCharacterInfo(7,1); //스킬이 다 max일경우 강화 이벤트로 변경
         }
         else
         {
@@ -350,6 +402,49 @@ public class randomResultManager : MonoBehaviour
                 printCharacterSkill(i, CharacterManager.Instance.getCharacter(randomCharacterArr[i] % 4),
                     randomCharacterArr[i] / 4);
                 resultObj[i].GetComponent<Animator>().Play("skill" + (randomCharacterArr[i]/4).ToString());
+            }
+            RandomResultOnOff(true);
+        }
+    }
+
+    public void makeRandomSkillUpgrade(int idx)
+    {
+        initRandomArr();
+
+        randomCharacterArr[0] = -1;
+        randomCharacterArr[1] = -1;
+        randomCharacterArr[2] = -1;
+
+        randomList.Add(idx);
+        randomList.Add(idx + 4);
+
+        curOpt[0] = 2; curOpt[1] = 2; curOpt[2] = 2;
+
+        int chk = 0;
+
+        for (int i = 0; i < randomList.Count; i++)
+        {
+            if (CharacterManager.Instance.getCharacter(randomList[i] % 4).getSkillIdx(randomList[i] / 4) <
+                CharacterManager.Instance.getCharacter(randomList[i] % 4).getDestiny().getMaxSkillIdx(randomList[i] / 4))
+            {
+                randomCharacterArr[chk] = randomList[i];
+                chk += 1;
+                if (chk == 3) break;
+            }
+        }
+        if (chk == 0)
+        {
+            makeRandomCharacterInfo(idx, 7, 1); // 스킬 강화횟수가 Max일경우, 강화 이벤트로 변경. 
+        }
+        else
+        {
+            setChoiceNum(chk);
+
+            for (int i = 0; i < chk; i++)
+            {
+                printCharacterSkill(i, CharacterManager.Instance.getCharacter(randomCharacterArr[i] % 4),
+                    randomCharacterArr[i] / 4);
+                resultObj[i].GetComponent<Animator>().Play("skill" + (randomCharacterArr[i] / 4).ToString());
             }
             RandomResultOnOff(true);
         }
@@ -382,8 +477,6 @@ public class randomResultManager : MonoBehaviour
 
     public void makeItemUpgrade()
     {
-        curOpt[0] = 0; curOpt[1] = 0; curOpt[2] = 0;
-        
         initRandomArr();
         getRandomItem(1);
         
@@ -394,6 +487,42 @@ public class randomResultManager : MonoBehaviour
         resultObj[1].GetComponent<Animator>().Play("fire1");
         resultObj[2].GetComponent<Animator>().Play("fire2");
         setChoiceNum(3);
+        curOpt[0] = 0; curOpt[1] = 0; curOpt[2] = 0;
+        RandomResultOnOff(true);
+    }
+
+    public void makeItemUpgrade_onlyOne()
+    {
+        initRandomArr();
+        getRandomItem(1);
+
+        printItem(0, itemManager.Instance.getItemFromBag(3, randomCharacterArr[0]), 1);
+        printItem(1, itemManager.Instance.getItemFromBag(3, randomCharacterArr[0]), 3);
+        printItem(2, itemManager.Instance.getItemFromBag(3, randomCharacterArr[0]), 5);
+        resultObj[0].GetComponent<Animator>().Play("fire0");
+        resultObj[1].GetComponent<Animator>().Play("fire1");
+        resultObj[2].GetComponent<Animator>().Play("fire2");
+        setChoiceNum(3);
+        curOpt[0] = 0; curOpt[1] = 0; curOpt[2] = 0;
+        RandomResultOnOff(true);
+    }
+
+    public void makeItemUpgrade(int idx)
+    {
+        Debug.Log("?");
+        initRandomArr();
+        randomCharacterArr[0] = idx;
+        randomCharacterArr[1] = idx;
+        randomCharacterArr[2] = idx;
+
+        printItem(0, itemManager.Instance.getItemFromBag(3, randomCharacterArr[0]), 1);
+        printItem(1, itemManager.Instance.getItemFromBag(3, randomCharacterArr[1]), 3);
+        printItem(2, itemManager.Instance.getItemFromBag(3, randomCharacterArr[2]), 5);
+        resultObj[0].GetComponent<Animator>().Play("fire0");
+        resultObj[1].GetComponent<Animator>().Play("fire1");
+        resultObj[2].GetComponent<Animator>().Play("fire2");
+        setChoiceNum(3);
+        curOpt[0] = 0; curOpt[1] = 0; curOpt[2] = 0;
         RandomResultOnOff(true);
     }
 
@@ -602,6 +731,10 @@ public class randomResultManager : MonoBehaviour
             {
                 returnString += "<color=#8CFF64>" + initVal.ToString() + " -> 99";
             }
+            else if (opt == 4 && initVal + changeVal > character.getMaxHp())
+            {
+                returnString += "<color=#8CFF64>" + initVal.ToString() + " -> " + (character.getMaxHp()).ToString();
+            }
             else
             {
                 returnString += "<color=#8CFF64>" + initVal.ToString() + " -> " + (initVal + changeVal).ToString();
@@ -638,28 +771,26 @@ public class randomResultManager : MonoBehaviour
         {
             if (idx == 0)
             {
-                itemManager.Instance.getItemFromBag(3, randomCharacterArr[idx]).setVal(3,
-                    itemManager.Instance.getItemFromBag(3, randomCharacterArr[idx]).getVal(3) + 1);
+                itemManager.Instance.upgradeItem(randomCharacterArr[idx], 1);
             }
             if (idx == 1)
             {
                 if ( Random.Range(0, 2) >= 1) {
-                    itemManager.Instance.getItemFromBag(3, randomCharacterArr[idx]).setVal(3,
-                        itemManager.Instance.getItemFromBag(3, randomCharacterArr[idx]).getVal(3) + 3);
+                    itemManager.Instance.upgradeItem(randomCharacterArr[idx], 3);
                 } 
             }
             if(idx == 2)
             {
                 if (Random.Range(0, 2) >= 1)
                 {
-                    itemManager.Instance.getItemFromBag(3, randomCharacterArr[idx]).setVal(3,
-                        itemManager.Instance.getItemFromBag(3, randomCharacterArr[idx]).getVal(3) + 5);
+                    itemManager.Instance.upgradeItem(randomCharacterArr[idx], 5);
                 }
                 else
                 {
-                    itemManager.Instance.useItem(3, idx);
+                    itemManager.Instance.useItem(3, randomCharacterArr[idx]);
                 }
             }
+            
         }
         if (curOpt[idx] == 1) // 능력치 강화
         {

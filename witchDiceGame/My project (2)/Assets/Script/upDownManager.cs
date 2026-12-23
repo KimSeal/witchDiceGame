@@ -2113,6 +2113,7 @@ public class upDownManager : MonoBehaviour
     {
         if (AdventureManager.Instance.getTutorial() == 5 && curItemType == 0 && curItemIdx == 0) AdventureManager.Instance.setTutorial(6);
         itemManager.Instance.useItem(curItemType, curItemIdx);
+        hoverInUpperBar(curItemIdx);
         clickWasteItemNoButton();
     }
 

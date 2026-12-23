@@ -171,7 +171,6 @@ public class adventureEvent
             }
             this.packet[0] = new adventureEvent_Packet(adventureEventPacketReaders[0]);
         }
-
     }
     public adventureEvent(adventureEvent adventureEventReader)
     {

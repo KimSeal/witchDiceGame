@@ -71,6 +71,8 @@ public class AdventureManager : MonoBehaviour
     private int[] adventureEventArr = new int[10001]; //앞으로 남은 이벤트들에 대한 정보
     private int[] adventureEventArr_Y = new int[10001]; // 이벤트 들이 위치할 곳에 대한 세로축 정보
     //전투 : 0  주사위 굴리기 이벤트 : 1 
+    private int[] specialStagePoint = new int[2];
+    private int[] specialStageTrueIdx = new int[2];
 
 
     [SerializeField] private GameObject stageInfo; //현재 스테이지의 level과 스테이지 정보를 담는 text
@@ -614,6 +616,7 @@ public class AdventureManager : MonoBehaviour
         if (storeItemArr[storeIdx, 0] == -99999 || storeItemArr[storeIdx, 1] == -99999 || storeItemArr[storeIdx, 2] == -99999) return; //비어있을 경우 아예 아무것도 없게
         if (adventureGold >= storeItemArr[storeIdx, 2]) {
             int buyResult = itemManager.Instance.getItemResult(storeItemArr[storeIdx, 0], storeItemArr[storeIdx, 1]);
+            Debug.Log(buyResult);
             if (buyResult == 0) //정상작동의 경우
             {
                 SoundManager_Sfx.Instance.playSound(4);
@@ -631,6 +634,20 @@ public class AdventureManager : MonoBehaviour
                 SoundManager_Sfx.Instance.playSound(7);
                 shakeObject(storeCheckEntityObj);
                 storeCheckPriceObj.text = TalkManager.Instance.getDesc(19);
+            }
+            else if (buyResult >= 10000)
+            {
+                SoundManager_Sfx.Instance.playSound(4);
+                addMoney(0, storeItemArr[storeIdx, 2] * -1);
+                storeItemArr[storeIdx, 0] = -99999;
+                storeItemArr[storeIdx, 1] = -99999;
+                storeItemArr[storeIdx, 2] = -99999;
+
+                closeTryBuyItem(true);
+                shakeObject(storeImageObj[storeLastClickIdx]);
+                updateStore();
+
+                randomResultManager.Instance.makeItemUpgrade(buyResult - 10000);
             }
         }
         else
@@ -912,6 +929,8 @@ public class AdventureManager : MonoBehaviour
     }
     public void makeStageEventArr(int stageNum) //이번 스테이지의 나타나는 이벤트의 종류를 미리 배치한다.
     {
+        int[] bossPoint = { -10, -10, -10 };
+
 
         // stage 순서를 랜덤으로 만든다.
         adventureEventArr = new int[adventureEventList[stageNum].Count];
@@ -928,12 +947,12 @@ public class AdventureManager : MonoBehaviour
             if (i == 0 || adventureEventList[stageNum][i].getLevel() != adventureEventList[stageNum][i - 1].getLevel())
             {
                 //if (i != 1) 
-                    randomMake(i, EndPoint);
+                randomMake(i, EndPoint);
                 //else randomMake(0, EndPoint);
 
-                
                 EndPoint = i - 1;
             }
+
             /*
             int j = Random.Range(0, i + 1);
 
@@ -941,6 +960,36 @@ public class AdventureManager : MonoBehaviour
             adventureEventArr[i] = adventureEventArr[j];
             adventureEventArr[j] = temp; 
             */
+        }
+
+        for (int i = 0; i < adventureEventArr.Length; i++)
+        {
+            if (adventureEventList[stageNum][i].getEventType() == 98)
+            {
+                bossPoint[0] = i;
+            }
+            if (adventureEventList[stageNum][i].getEventType() == 99)
+            {
+                bossPoint[1] = i;
+            }
+            if (adventureEventList[stageNum][i].getEventType() >= 100)
+            {
+                bossPoint[2] = i;
+            }
+        }
+        Debug.Log(bossPoint[0]);
+        Debug.Log(bossPoint[1]);
+        Debug.Log(bossPoint[2]);
+
+        if (bossPoint[0] >= 0)
+        {
+            specialStagePoint[0] = Random.Range(0, bossPoint[0]);
+            specialStageTrueIdx[0] = Random.Range(70, 73); //이후에 이벤트 늘리면, 70-89까지 사용가능
+            if (bossPoint[1] >= 0)
+            {
+                specialStagePoint[1] = Random.Range(bossPoint[0] + 1, bossPoint[1]);
+                specialStageTrueIdx[1] = Random.Range(80, 83);
+            }
         }
     }
     private void makeStage_placeBalpan()
@@ -1243,6 +1292,14 @@ public class AdventureManager : MonoBehaviour
             {
                 setBalpan(i, -1);
             }
+            else if (stageIdx + adventureBalpanPointTemp + i - 2 == specialStagePoint[0])
+            {
+                setSpecialBalpan(i, specialStageTrueIdx[0]);
+            }
+            else if (stageIdx + adventureBalpanPointTemp + i - 2 == specialStagePoint[1])
+            {
+                setSpecialBalpan(i, specialStageTrueIdx[1]);
+            }
             else
             {
                 setBalpan(i, adventureEventList[stageNum][adventureEventArr[stageIdx + adventureBalpanPointTemp + i - 2]]);
@@ -1281,6 +1338,14 @@ public class AdventureManager : MonoBehaviour
             else if (stageIdx + adventureBalpanPointTemp + i - 2 >= adventureEventArr.Length) //넘어가는 경우는 출력하지 않는다
             {
                 setBalpan(i, -1);
+            }
+            else if (stageIdx + adventureBalpanPointTemp + i - 2 == specialStagePoint[0])
+            {
+                setSpecialBalpan(i, specialStageTrueIdx[0]);
+            }
+            else if (stageIdx + adventureBalpanPointTemp + i - 2 == specialStagePoint[1])
+            {
+                setSpecialBalpan(i, specialStageTrueIdx[1]);
             }
             else
             {
@@ -1471,12 +1536,18 @@ public class AdventureManager : MonoBehaviour
         if (type == -2) { // 시작 발판인 경우
             balpanObj[balpanIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/balpan/newBalpan/spr_balpanNew_empty");
         }
-        
-        
+    }
+
+    public void setSpecialBalpan(int balpanIdx, int type)
+    {
+        balpanNewMark[balpanIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
+        balpanEventIdx[balpanIdx] = -1; 
+        balpanEventType[balpanIdx] = type;
+        balpanObj[balpanIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/balpan/newBalpan/spr_balpanNew_" + type.ToString());
+
     }
     public void setBalpan(int balpanIdx, adventureEvent adventureEventTemp)
     {
-       
         balpanEventIdx[balpanIdx] = adventureEventTemp.getEventIdx();
         balpanEventType[balpanIdx] = adventureEventTemp.getEventType();
         if (tutorialVal == 0 && !jsonDataManager.Instance.getEventMeet(balpanEventIdx[balpanIdx]) && adventureEventTemp.getEventType() < 98)
@@ -1503,6 +1574,7 @@ public class AdventureManager : MonoBehaviour
         stageMoveNum += 1;
     }
     public int getStageMoveNum() {return stageMoveNum;}
+
     private IEnumerator phase_Manage_Coroutine(int stageNumTemp)
     {
         giveUpChk = false;
@@ -1581,7 +1653,9 @@ public class AdventureManager : MonoBehaviour
             eventWatchNum = -1;
             selectDiceNum = -1; // 플레이어가 주사위 던질 대상을 선택할 수 있도록
 
-            for (int i = 0; i < balpanObj.Length; i++) { setBalpan(i, -1); }
+            for (int i = 0; i < balpanObj.Length; i++) { 
+                setBalpan(i, -1); 
+            }
             diceSelectInit();
 
             loadEnd = false;
@@ -1618,6 +1692,14 @@ public class AdventureManager : MonoBehaviour
                 else if (stageIdx + i - 2 >= adventureEventArr.Length) //넘어가는 경우는 출력하지 않는다
                 {
                     setBalpan(i, -1);
+                }
+                else if (stageIdx + i - 2 == specialStagePoint[0])
+                {
+                    setSpecialBalpan(i, specialStageTrueIdx[0]);
+                }
+                else if (stageIdx + i - 2 == specialStagePoint[1])
+                {
+                    setSpecialBalpan(i, specialStageTrueIdx[1]);
                 }
                 else
                 {
@@ -1738,10 +1820,11 @@ public class AdventureManager : MonoBehaviour
 
                 stageIdx++;
                 
-                if (adventureEventList[stageNum][adventureEventArr[stageIdx]].getEventType() >= ((getAdminMode() < 2) ? 98 : 100)) //만약 무조건 멈춰야 하는 곳인 경우 정지시킨다.
+                if (//stageIdx == specialStagePoint[0] || stageIdx == specialStagePoint[1] ||
+                    adventureEventList[stageNum][adventureEventArr[stageIdx]].getEventType() >= ((getAdminMode() < 2) ? 98 : 100)) //만약 무조건 멈춰야 하는 곳인 경우 정지시킨다.
                 {
                     if (i + 1 + 2 < 10)  balpanEffObj[i + 1 + 2].GetComponent<Animator>().Play("Update");
-                    jsonDataManager.Instance.setEventMeet(adventureEventList[stageNum][adventureEventArr[stageIdx]].getEventIdx()); //이벤트 만난거 처리
+                    if(stageIdx != specialStagePoint[0] && stageIdx != specialStagePoint[1]) jsonDataManager.Instance.setEventMeet(adventureEventList[stageNum][adventureEventArr[stageIdx]].getEventIdx()); //이벤트 만난거 처리
                     if (i + 1 + 2 < 10) setBalpan(i+1+2, adventureEventList[stageNum][adventureEventArr[stageIdx]]);
 
                     balpanArrow.GetComponent<Animator>().Play("Stop");
@@ -1752,7 +1835,7 @@ public class AdventureManager : MonoBehaviour
                 else if(i == moveCount - 1)
                 {
                     if (i + 1 + 2 < 10) balpanEffObj[i + 1 + 2].GetComponent<Animator>().Play("Update");
-                    jsonDataManager.Instance.setEventMeet(adventureEventList[stageNum][adventureEventArr[stageIdx]].getEventIdx()); //이벤트 만난거 처리
+                    if (stageIdx != specialStagePoint[0] && stageIdx != specialStagePoint[1]) jsonDataManager.Instance.setEventMeet(adventureEventList[stageNum][adventureEventArr[stageIdx]].getEventIdx()); //이벤트 만난거 처리
                     if (i + 1 + 2 < 10) setBalpan(i+1+2, adventureEventList[stageNum][adventureEventArr[stageIdx]]);
                     
                     balpanArrow.GetComponent<Animator>().Play("Do");
@@ -1816,13 +1899,16 @@ public class AdventureManager : MonoBehaviour
                 eventWatchNum = 0;
 
                 curDiceEvent = new adventureEvent(adventureEventList[stageNum][adventureEventArr[stageIdx]]); //랜덤한 이벤트를 받아온다. -> 현재는 그냥 보드 이벤트 따라가게 함.
-                
+
+                if (stageIdx == specialStagePoint[0]) curDiceEvent = new adventureEvent(adventureEventList[9][specialStageTrueIdx[0] - 70]); //9번 이벤트들은 특수 이벤트로 사용.
+                if (stageIdx == specialStagePoint[1]) curDiceEvent = new adventureEvent(adventureEventList[9][specialStageTrueIdx[1] - 70]);
 
                 if (curDiceEvent.getEventType() == 6) { //이벤트에서 숫자가 의미 있을 경우, 주사위 별 선택지를 확인. 아닌 경우 확인 불가능하도록
 
                     meetDiceEvent(true, true);
                 }
-                else if (curDiceEvent.getEventType() == 3  || curDiceEvent.getEventType() == 4 || curDiceEvent.getEventType() == 5 || curDiceEvent.getEventType() == 9)// 능력치 대상 선택
+                else if (curDiceEvent.getEventType() == 3  || curDiceEvent.getEventType() == 4 || curDiceEvent.getEventType() == 5 || curDiceEvent.getEventType() == 9 ||
+                    curDiceEvent.getEventType() == 80 || curDiceEvent.getEventType() == 82)// 능력치 대상 선택
                 {
                     meetDiceEvent(true, false);
                 }
@@ -1875,7 +1961,8 @@ public class AdventureManager : MonoBehaviour
                         witchHatButton.SetActive(true); 
                     }
                 }
-                else if (curDiceEvent.getEventType() == 3 || curDiceEvent.getEventType() == 4 || curDiceEvent.getEventType() == 5 || curDiceEvent.getEventType() == 9)
+                else if (curDiceEvent.getEventType() == 3 || curDiceEvent.getEventType() == 4 || curDiceEvent.getEventType() == 5 || curDiceEvent.getEventType() == 9 ||
+                    curDiceEvent.getEventType() == 80 || curDiceEvent.getEventType() == 82)
                 {
                     diceBtnFire.Play();
                     diceSelectInit();
@@ -1930,6 +2017,17 @@ public class AdventureManager : MonoBehaviour
                     TalkManager.Instance.setDescResultText(curDiceEventPacket);
                     //TalkManager.Instance.setDescString(curDiceEventPacket.getResultText());
                 }
+
+                //special chk
+                if(curDiceEventPacket.getSelectType() == 70){ randomResultManager.Instance.makeRandomSkillUpgrade(); }
+                if(curDiceEventPacket.getSelectType() == 71) { randomResultManager.Instance.makeItemUpgrade(); }
+                if(curDiceEventPacket.getSelectType() == 72) { randomResultManager.Instance.makeRandomCharacterInfo(stageDepth, 0); }
+
+                if (curDiceEventPacket.getSelectType() == 80) { randomResultManager.Instance.makeRandomSkillUpgrade(selectDiceCharacterIdx); }
+                if (curDiceEventPacket.getSelectType() == 81) { 
+                    randomResultManager.Instance.makeItemUpgrade_onlyOne(); 
+                }
+                if (curDiceEventPacket.getSelectType() == 82) { randomResultManager.Instance.makeRandomCharacterInfo(selectDiceCharacterIdx,stageDepth, 0); }
 
                 if (curDiceEventPacket.getSelectType() == 3 || curDiceEventPacket.getSelectType() == 4 || curDiceEventPacket.getSelectType() == 5) { //능력치 변화
                     tagInit(1);
@@ -2000,6 +2098,7 @@ public class AdventureManager : MonoBehaviour
                         storeItemArr[tempIdx, 2] = itemTemp.getRare() * 10 + 5;
                     }
                     updateStore();
+                    curDiceEventPacket.itemExist = 0;
                 }
 
                 if (curDiceEventPacket.getSelectType() == 6) //전투를 진행하는 경우
@@ -2801,43 +2900,73 @@ public class AdventureManager : MonoBehaviour
             ToolBarManager.Instance.toolBarOnOff(0);
             if (resultItemArr[idx, 0] == 4) //캐릭터 습득일 경우
             {
-                int emptyPlaceExist = -1;
+                int dupCharacterIdx = -1;
                 for (int i = 0; i < 4; i++)
                 {
-                    if (CharacterManager.Instance.getCharacter(i) == null || CharacterManager.Instance.getCharacter(i).getCurState() != 0)
+                    if (!(CharacterManager.Instance.getCharacter(i) == null || CharacterManager.Instance.getCharacter(i).getCurState() != 0) &&
+                        resultItemArr[idx, 1] == CharacterManager.Instance.getCharacter(i).getDestiny().getDestinyIdx())
                     {
-                        emptyPlaceExist = i;
+                        dupCharacterIdx = i;
                         break;
                     }
                 }
-                if (emptyPlaceExist == -1)
+
+                if (dupCharacterIdx == -1) // no dup character
                 {
-                    SoundManager_Sfx.Instance.playSound(7);
-                    fullUI.showFull(237);
+                    int emptyPlaceExist = -1;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if (CharacterManager.Instance.getCharacter(i) == null || CharacterManager.Instance.getCharacter(i).getCurState() != 0)
+                        {
+                            emptyPlaceExist = i;
+                            break;
+                        }
+                    }
+                    if (emptyPlaceExist == -1)
+                    {
+                        SoundManager_Sfx.Instance.playSound(7);
+                        fullUI.showFull(237);
+                    }
+                    else
+                    {
+                        SoundManager_Sfx.Instance.playSound(3);
+                        CharacterManager.Instance.setCharacter(emptyPlaceExist, resultItemArr[idx, 1]);
+                        resetDice();
+                        smokeCharacter(emptyPlaceExist);
+                        SoundManager_Sfx.Instance.playSound(72);
+                        for (int i = 0; i < 6; i++)
+                        {
+                            CharacterManager.Instance.getCharacter(emptyPlaceExist).changeDiceNum(i, resultCharacter[idx].getDice(i)); // 주사위 랜덤으로 변경
+                        }
+                        if (AdventureManager.Instance.getTutorial() != 0)
+                        {
+                            for (int i = 0; i < 6; i++) CharacterManager.Instance.getCharacter(emptyPlaceExist).changeDiceNum(i, 1); // 주사위 랜덤으로 변경
+                        }
+                        resultObjArr[idx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_none"); //정상종료
+                        resultNewMark[idx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
+
+                        if (!jsonDataManager.Instance.getPlayerCharacterAble(resultItemArr[idx, 1]))
+                        {
+                            jsonDataManager.Instance.setPlayerCharacterAble(resultItemArr[idx, 1]);
+                        }
+
+                        resultItemArr[idx, 0] = -99999;
+                        resultItemArr[idx, 1] = -99999;
+                        clickAbleObjSet(resultObjArr[idx], false, 1);
+                        clickAbleObjSet(resultObjArr[idx], false, 2);
+                        resultEff[idx].GetComponent<Animator>().Play("resultEmptyStart");
+                        characterSkillUpdate(-1);
+                        updateCharacterFace();
+                    }
                 }
                 else
                 {
+                    randomResultManager.Instance.makeRandomSkillUpgrade(dupCharacterIdx);
+
                     SoundManager_Sfx.Instance.playSound(3);
-                    CharacterManager.Instance.setCharacter(emptyPlaceExist, resultItemArr[idx, 1]);
-                    resetDice();
-                    smokeCharacter(emptyPlaceExist);
                     SoundManager_Sfx.Instance.playSound(72);
-                    for (int i = 0; i < 6; i++)
-                    {
-                        CharacterManager.Instance.getCharacter(emptyPlaceExist).changeDiceNum(i, resultCharacter[idx].getDice(i)); // 주사위 랜덤으로 변경
-                    }
-                    if (AdventureManager.Instance.getTutorial() != 0)
-                    {
-                        for (int i = 0; i < 6; i++) CharacterManager.Instance.getCharacter(emptyPlaceExist).changeDiceNum(i, 1); // 주사위 랜덤으로 변경
-                    }
                     resultObjArr[idx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_none"); //정상종료
-
                     resultNewMark[idx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
-
-                    if (!jsonDataManager.Instance.getPlayerCharacterAble(resultItemArr[idx, 1]))
-                    {
-                        jsonDataManager.Instance.setPlayerCharacterAble(resultItemArr[idx, 1]);
-                    }
 
                     resultItemArr[idx, 0] = -99999;
                     resultItemArr[idx, 1] = -99999;
@@ -2847,7 +2976,6 @@ public class AdventureManager : MonoBehaviour
                     characterSkillUpdate(-1);
                     updateCharacterFace();
                 }
-                //randomResultManager.Instance.makeRandomSkillUpgrade();
             }
             else
             {
@@ -2871,6 +2999,10 @@ public class AdventureManager : MonoBehaviour
                 else if (result == 2)
                 {
                     Debug.Log("Error, this is not exist item");
+                }
+                else if (result > 10000)
+                {
+                    randomResultManager.Instance.makeItemUpgrade(result - 10000);
                 }
             }
         }
@@ -3233,8 +3365,10 @@ public class AdventureManager : MonoBehaviour
     {
 
         if (balpanEventType[idx] == -1) return;
+
+
         balpanObj[idx].GetComponent<SpriteRenderer>().material.SetFloat("_Radius", 1);
-        if (!jsonDataManager.Instance.getEventMeet(balpanEventIdx[idx]) && balpanEventType[idx] < 98 && tutorialVal == 0) //boss 가 아니고, 아직 만난적 없는 이벤트인 경우
+        if (!jsonDataManager.Instance.getEventMeet(balpanEventIdx[idx]) && balpanEventType[idx] < 70 && tutorialVal == 0) //boss나 특수보상이 아니고, 아직 만난적 없는 이벤트인 경우
         {
             ToolBarManager.Instance.setToolBar(8);
             return;
@@ -3275,6 +3409,7 @@ public class AdventureManager : MonoBehaviour
                 ToolBarManager.Instance.setToolBar(6);
                 break;
         }
+        if(balpanEventType[idx]>=70 && balpanEventType[idx]<90) ToolBarManager.Instance.setToolBar(balpanEventType[idx] - 34);
         if (balpanEventType[idx] >= 100) ToolBarManager.Instance.setToolBar(7);
     }
     public void hoverOutBalpan()

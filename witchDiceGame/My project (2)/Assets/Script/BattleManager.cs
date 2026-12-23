@@ -4697,6 +4697,7 @@ public class BattleManager : MonoBehaviour
             return;
         }
         Item[] itemArr = itemManager.Instance.get3RandomItemByChapter();
+
         resultItem[0] = itemArr[0]; resultItem[1] = itemArr[1]; resultItem[2] = itemArr[2];
         resultItemTypeObj[0].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/extraUIButton/spr_itemType_" + typeArr[resultItem[0].getType()]);
         resultItemTypeObj[1].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/extraUIButton/spr_itemType_" + typeArr[resultItem[1].getType()]);
@@ -5085,7 +5086,14 @@ public class BattleManager : MonoBehaviour
 
                 yield return new WaitUntil(() => !bosang_click);
                 clickItemNotGetNoButton();
-                TalkManager.Instance.setDescIdx(0);
+                if (!randomResultManager.Instance.getActive())
+                {
+                    TalkManager.Instance.setDescIdx(0);
+                }
+                else
+                {
+                    TalkManager.Instance.setDescIdx(319);
+                }
                 TalkManager.Instance.setDescClickLock(false);
                 for (int i = 0; i < 3; i++)
                 {
@@ -5434,11 +5442,19 @@ public class BattleManager : MonoBehaviour
             resultObj_all.transform.position = new Vector3(0f, 300f, resultObj_all.transform.position.z);
             bosang_click = false;
         }
-        else
+        else if(result == 1 )
         {
             fullUI.showFull(0);
             SoundManager_Sfx.Instance.playSound(7);
         }
+        else if (result > 10000)
+        {
+            randomResultManager.Instance.makeItemUpgrade(result - 10000);
+            SoundManager_Sfx.Instance.playSound(4);
+            resultObj_all.transform.position = new Vector3(0f, 300f, resultObj_all.transform.position.z);
+            bosang_click = false;
+        }
+        
     }
 
     

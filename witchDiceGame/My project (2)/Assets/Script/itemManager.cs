@@ -275,6 +275,17 @@ public class itemManager : MonoBehaviour
         int originType = type;
         if (type < 3) type = 0; //임시 테스트를 위해 배치. 만약 원래대로 아이템마다 배치할거면 이거 지우면 됩니다.
 
+        if(type == 3)
+        {
+            for(int i=0;i<11;i++)
+            {
+                if(ItemArr[3,i] != null && ItemArr[3, i].getIdx() == idx)
+                {
+                    return 10000 + i;
+                }
+            }
+        }
+
         int emptyIdx = findEmptyIdx(type);
         if (emptyIdx == 999) {
             return 1; //빈 공간이 없는 경우.
@@ -1084,6 +1095,11 @@ public class itemManager : MonoBehaviour
 
     string [] typeArr = { "consume", "dice", "equip", "passive", "destiny"}; //item type string 
     string[] typeArr2 = { "- CONSUME -", "- DICE -", "- EQUIP -", "- PASSIVE -", "- DESTINY -" };
+
+    public void upgradeItem(int idx, int val)
+    {
+        ItemArr[3, idx].setVal(3, ItemArr[3, idx].getVal(3) + val);
+    }
 
     private void updateInventory() //전체 inventory 업데이트
     {
