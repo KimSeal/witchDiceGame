@@ -83,7 +83,7 @@ public class HangerManager : MonoBehaviour
 
     public bool skinAble(int i)
     {
-        if (i == 0)
+        //if (i == 0)
         {
             return true;
         }

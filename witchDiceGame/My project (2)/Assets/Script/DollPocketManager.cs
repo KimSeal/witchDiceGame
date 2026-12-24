@@ -66,11 +66,13 @@ public class DollPocketManager : MonoBehaviour
     }
     public void clickCharacter(int idx)
     {
+        /*
         if (CharacterManager.Instance.getCharacterEnemyFromIdx(idx + curCharacterBigIdx * 9) == -1 ||
         !characterAble(CharacterManager.Instance.getCharacterEnemyFromIdx(idx + curCharacterBigIdx * 9)))
         {
             return;
         }
+        */
         curCharacterIdx = idx + curCharacterBigIdx * 9;
         updateFace();
         updateAll();
@@ -87,7 +89,7 @@ public class DollPocketManager : MonoBehaviour
     public bool skinAble(int i)
     {
         
-        if (i == 0)
+        //if (i == 0)
         {
             return true;
         }
@@ -121,7 +123,6 @@ public class DollPocketManager : MonoBehaviour
     public void updateAll()
     {
         int curDestinyIdx = CharacterManager.Instance.getCharacterEnemyFromIdx(curCharacterIdx);
-        Debug.Log(curDestinyIdx);
         int skinNum = 0;
         for (int i = 0; i < 4; i++) {
             if (CharacterManager.Instance.getEnemyDestiny(curDestinyIdx).skinArr[i] < 0) { 

@@ -321009,7 +321009,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 12267c257920f7447a2aebeaab42f532, type: 3}
+  m_audioClip: {fileID: 8300000, guid: efc322867d94b8e4a94ead2708b3435f, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.3
   m_Pitch: 1
@@ -428934,8 +428934,8 @@ MonoBehaviour:
   pixelSkinMyAnimator:
   - {fileID: 9100000, guid: 09df1a03a1f5bdd4f8909af5ac1b262b, type: 2}
   - {fileID: 9100000, guid: 6276f359090fba1479bb3ad647411c53, type: 2}
-  - {fileID: 9100000, guid: c721f6ca7e329704da5e06beb2b0e805, type: 2}
-  - {fileID: 0}
+  - {fileID: 9100000, guid: a1cbaefac046f6c459480acaf3d116a3, type: 2}
+  - {fileID: 9100000, guid: 9ed170bb6d6527c4fa07bb995334770e, type: 2}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
@@ -429033,7 +429033,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   pixelSkinEnemyAnimator:
-  - {fileID: 9100000, guid: 7b67fa26fb84c1a4f8ea7d9ac4c82c59, type: 2}
+  - {fileID: 9100000, guid: e7f947da57a82c545a4dadb6b86b5f74, type: 2}
   - {fileID: 9100000, guid: c98e3d86e5a201e448b30e4d640221a3, type: 2}
   - {fileID: 0}
   - {fileID: 0}
