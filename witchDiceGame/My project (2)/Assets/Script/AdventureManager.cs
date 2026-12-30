@@ -1074,7 +1074,7 @@ public class AdventureManager : MonoBehaviour
 
         if (jsonDataManager.Instance.getChapterRead(0, 2) == 2)
         {
-            //StartCoroutine(phase_Manage_Coroutine(5));
+            //StartCoroutine(phase_Manage_Coroutine(8));
             //StartCoroutine(phase_Manage_Coroutine(2));
             StartCoroutine(phase_Manage_Coroutine(Random.Range(1,3)));
         }
