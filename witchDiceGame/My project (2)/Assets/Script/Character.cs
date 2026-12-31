@@ -283,10 +283,6 @@ public abstract class Character
         */
     }
 
-    public Sprite getBackSprite()
-    {
-        return Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/backImage/spr_" + this.getName() + "_back");
-    }
     public Sprite getShadowSprite()
     {
         if (this.getCurState() != 0)

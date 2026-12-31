@@ -54,6 +54,17 @@ public class CharacterManager : MonoBehaviour
 
     public RuntimeAnimatorController[] endingOriginAnimator = new RuntimeAnimatorController[5];
 
+    public Sprite[] pixelFaceMySprite = new Sprite[100];
+    public Sprite[] pixelBackMySprite = new Sprite[100];
+
+    public Sprite getBackSprite(int destinyIdx)
+    {
+        return pixelBackMySprite[destinyIdx];
+    }
+    public Sprite getBackSprite(Character character)
+    {
+        return pixelBackMySprite[character.getDestiny().DestinyIdx];
+    }
     public int getSkinHaveListLen()
     {
         return skinHaveList.Count;
@@ -104,7 +115,7 @@ public class CharacterManager : MonoBehaviour
 
     public Sprite getFaceImageByDestiny(int idx)
     {
-        return Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + destinyList[idx].Name + "_face");
+        return pixelFaceMySprite[idx]; //Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + destinyList[idx].Name + "_face");
     }
 
     public Sprite getEnemyFaceImageByDestiny(int idx)
@@ -427,37 +438,73 @@ public class CharacterManager : MonoBehaviour
                 case 1:
                     character = new LemGol(0, destinyList[characterIdx]); break;
                 case 2:
-                    character = new Flap(0, destinyList[characterIdx]); break;
-                case 3:
-                    character = new Betaca(0, destinyList[characterIdx]); break;
-                case 4:
-                    character = new Peck(0, destinyList[characterIdx]); break;
-                case 5:
-                    character = new SHA(0, destinyList[characterIdx]); break;
-                case 6:
-                    character = new Tom(0, destinyList[characterIdx]); break;
-                case 7:
                     character = new Bob(0, destinyList[characterIdx]); break;
+                case 3:
+                    character = new Tom(0, destinyList[characterIdx]); break;
+                case 4:
+                    character = new Flap(0, destinyList[characterIdx]); break;
+                case 5:
+                    character = new Betaca(0, destinyList[characterIdx]); break;
+                case 6:
+                    character = new Peck(0, destinyList[characterIdx]); break;
+                case 7:
+                    character = new SHA(0, destinyList[characterIdx]); break;
                 case 8:
-                    character = new Border(0, destinyList[characterIdx]); break;
-                case 9:
-                    character = new Wawa(0, destinyList[characterIdx]); break;
-                case 10:
-                    character = new Unu(0, destinyList[characterIdx]); break;
-                case 11:
-                    character = new Raco(0, destinyList[characterIdx]); break;
-                case 12:
-                    character = new Neaco(0, destinyList[characterIdx]); break;
-                case 13:
-                    character = new Druid(0, destinyList[characterIdx]); break;
-                case 14:
                     character = new Pimpi(0, destinyList[characterIdx]); break;
-                case 15:
+                case 9:
+                    character = new Unu(0, destinyList[characterIdx]); break;
+                case 10:
                     character = new Nubi(0, destinyList[characterIdx]); break;
-                case 16:
+                case 11:
+                    character = new Kini(0, destinyList[characterIdx]); break;
+                case 12:
+                    character = new Border(0, destinyList[characterIdx]); break;
+                case 13:
+                    character = new Wawa(0, destinyList[characterIdx]); break;
+                case 14:
+                    character = new Dullahen(0, destinyList[characterIdx]); break;
+                case 15:
                     character = new Munk(0, destinyList[characterIdx]); break;
+                case 16:
+                    character = new Kaebi(0, destinyList[characterIdx]); break;
                 case 17:
+                    character = new Momomo(0, destinyList[characterIdx]); break;
+                case 18:
                     character = new Enzi(0, destinyList[characterIdx]); break;
+                case 19:
+                    character = new Molu(0, destinyList[characterIdx]); break;
+                case 20:
+                    character = new Pharm(0, destinyList[characterIdx]); break;
+                case 21:
+                    character = new Shadow0(0, destinyList[characterIdx]); break;
+                case 22:
+                    character = new Shadow1(0, destinyList[characterIdx]); break;
+                case 23:
+                    character = new Raco(0, destinyList[characterIdx]); break;
+                case 24:
+                    character = new Neaco(0, destinyList[characterIdx]); break;
+                case 25:
+                    character = new Shaker(0, destinyList[characterIdx]); break;
+                case 26:
+                    character = new Druid(0, destinyList[characterIdx]); break;
+                case 27:
+                    character = new LetePort(0, destinyList[characterIdx]); break;
+                case 28:
+                    character = new SpaceWizard(0, destinyList[characterIdx]); break;
+                case 29:
+                    character = new Nora(0, destinyList[characterIdx]); break;
+                case 30:
+                    character = new MsClean(0, destinyList[characterIdx]); break;
+                case 31:
+                    character = new Ssei(0, destinyList[characterIdx]); break;
+                case 32:
+                    character = new Puppy(0, destinyList[characterIdx]); break;
+                case 33:
+                    character = new Daisy(0, destinyList[characterIdx]); break;
+                case 34:
+                    character = new Cymothoa(0, destinyList[characterIdx]); break;
+                case 35:
+                    character = new Tema(0, destinyList[characterIdx]); break;
             }
             for (int i = 0; i < 6; i++) character.changeDiceNum(i, destinyList[characterIdx].getBaseDiceNum(i));
             //if (!jsonDataManager.Instance.getPlayerCharacterAble(characterIdx)) {

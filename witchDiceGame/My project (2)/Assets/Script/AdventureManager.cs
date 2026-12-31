@@ -843,7 +843,11 @@ public class AdventureManager : MonoBehaviour
     {
         if (Input.GetKeyUp(KeyCode.Space))
         {
-            randomResultManager.Instance.makeRandomCharacterInfo(1,1);
+            for (int i=0;i<100;i++)
+            {
+                jsonDataManager.Instance.setSkinIdx(i, -1);
+            }
+            //randomResultManager.Instance.makeRandomCharacterInfo(1,1);
             //jumpTest();
         }
         if (Input.GetKeyUp(KeyCode.Z))
@@ -1107,21 +1111,11 @@ public class AdventureManager : MonoBehaviour
                 lastCharacter[characterIdx] = -99999;
                 characterObj[characterIdx].GetComponent<Animator>().runtimeAnimatorController =
                     Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/animator_noneCharacter");
-
-                //diceObject[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_no_face");
-                continue;
             }
-            if (Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_face") != null){
+            else { 
                 lastCharacter[characterIdx] = CharacterManager.Instance.getCharacter(characterIdx).getDestiny().DestinyIdx;
                 characterObj[characterIdx].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getAnimator(CharacterManager.Instance.getCharacter(characterIdx), true);
-                    //Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + CharacterManager.Instance.getName_itemManager(characterIdx) + "/animator_" + CharacterManager.Instance.getName_itemManager(characterIdx));
-                //diceObject[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_face");
             }
-            else {
-                characterObj[characterIdx].GetComponent<Animator>().runtimeAnimatorController =
-                Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/animator_noneCharacter");
-                //diceObject[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_noImage_face");
-                }
         }
 
 
@@ -2277,7 +2271,7 @@ public class AdventureManager : MonoBehaviour
                                 {
                                     resultNewMark[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/diceImage/spr_newMark");
                                 }
-                                resultObjArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getDestiny(resultItemArr[i, 1]).getName() + "_face");
+                                resultObjArr[i].GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getFaceImageByDestiny(resultItemArr[i, 1]);
                                 characterSkillUpdate(0);
                             }
                             else
@@ -2450,7 +2444,7 @@ public class AdventureManager : MonoBehaviour
                             }
                             clickAbleObjSet(resultObjArr[i], true, 1);
                             clickAbleObjSet(resultObjArr[i], true, 2);
-                            resultObjArr[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getDestiny(resultItemArr[i, 1]).getName() + "_face");
+                            resultObjArr[i].GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getFaceImageByDestiny(resultItemArr[i, 1]);
                         }
                     }
                     characterSkillUpdate(0);
@@ -3110,7 +3104,8 @@ public class AdventureManager : MonoBehaviour
             if (CharacterManager.Instance.getCharacter(characterIdx) != null && CharacterManager.Instance.getCharacter(characterIdx).getCurState() == 0)
             {
                 selectDiceCharacterIdx = characterIdx;
-                standObj.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/backImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_back");
+                standObj.GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getBackSprite(CharacterManager.Instance.getCharacter(characterIdx));
+                // Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/backImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_back");
                 break;
                 
             }
@@ -3121,7 +3116,8 @@ public class AdventureManager : MonoBehaviour
         if (idx < 0) {resetDice(); return; }
         resetCharacterObjSet();
         selectDiceCharacterIdx = idx;
-        standObj.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/backImage/spr_" + CharacterManager.Instance.getCharacter(idx).getName() + "_back");
+        standObj.GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getBackSprite(CharacterManager.Instance.getCharacter(idx));
+        //Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/backImage/spr_" + CharacterManager.Instance.getCharacter(idx).getName() + "_back");
     }
     public void resetCharacterObjSet()
     {
@@ -3137,28 +3133,20 @@ public class AdventureManager : MonoBehaviour
                 characterObj[characterIdx].GetComponent<Animator>().runtimeAnimatorController =
                 Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/animator_noneCharacter");
                 characterShadow[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
-                //diceObject[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_no_face");
-                continue;
+            }
+            else
+            {
+                lastCharacter[characterIdx] = CharacterManager.Instance.getCharacter(characterIdx).getDestiny().getDestinyIdx();
+                characterObj[characterIdx].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getAnimator(CharacterManager.Instance.getCharacter(characterIdx), true);
+                //Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + CharacterManager.Instance.getName_itemManager(characterIdx) + "/animator_" + CharacterManager.Instance.getName_itemManager(characterIdx));
+                characterShadow[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/spr_character_shadow_0");
+                //diceObject[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_face");
             }
 
             clickAbleObjSet(diceObject[characterIdx], true, 1);
             clickAbleObjSet(diceObject[characterIdx], true, 2);
-            if (Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_face") != null)
-            {
-                lastCharacter[characterIdx] = CharacterManager.Instance.getCharacter(characterIdx).getDestiny().getDestinyIdx();
-                characterObj[characterIdx].GetComponent<Animator>().runtimeAnimatorController = CharacterManager.Instance.getAnimator(CharacterManager.Instance.getCharacter(characterIdx), true);
-                    //Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + CharacterManager.Instance.getName_itemManager(characterIdx) + "/animator_" + CharacterManager.Instance.getName_itemManager(characterIdx));
-                characterShadow[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/spr_character_shadow_0");
-                //diceObject[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_face");
-            }
-            else
-            {
-                lastCharacter[characterIdx] = -99999;
-                characterObj[characterIdx].GetComponent<Animator>().runtimeAnimatorController =
-                Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/animator_noneCharacter");
-                characterShadow[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/empty_0");
-                //diceObject[characterIdx].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_noImage_face"); 
-            }
+           
+
         }
         hoverOutCharacterDice(0);
     }
@@ -3350,7 +3338,8 @@ public class AdventureManager : MonoBehaviour
                 ToolBarManager.Instance.toolBarOnOff(0);
                 hoverOutCharacterDice(selectDiceCharacterIdx);
                 //balpanArrow.GetComponent<Animator>().runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + CharacterManager.Instance.getName_itemManager(characterIdx) + "/animator_" + CharacterManager.Instance.getName_itemManager(characterIdx));
-                standObj.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/backImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_back");
+                standObj.GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getBackSprite(CharacterManager.Instance.getCharacter(characterIdx));
+                // Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/backImage/spr_" + CharacterManager.Instance.getCharacter(characterIdx).getName() + "_back");
                 clickDice(-1);
 
             }

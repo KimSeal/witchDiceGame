@@ -134,7 +134,8 @@ public class LibraryManager : MonoBehaviour
         else
         {
             Destiny destinyTemp = CharacterManager.Instance.getDestiny(idx);
-            characterFace.GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + destinyTemp.getName() + "_face");
+            characterFace.GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getFaceImageByDestiny(idx);
+                //Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + destinyTemp.getName() + "_face");
             characterSkillButton[0].GetComponent<SpriteRenderer>().sprite = destinyTemp.getSkill(0).getSprite(1);
             characterSkillButton[1].GetComponent<SpriteRenderer>().sprite = destinyTemp.getSkill(1).getSprite(1);
             characterInfo[0].GetComponent<TextMeshPro>().text = destinyTemp.maxHp.ToString();
@@ -363,7 +364,8 @@ public class LibraryManager : MonoBehaviour
             if (jsonDataManager.Instance.getPlayerCharacterAble(curCharacterBigIdx * 9 + i))
             {
                 Destiny destinyTemp = CharacterManager.Instance.getDestiny(curCharacterBigIdx * 9 + i);
-                characterSelectButton[i].GetComponent<SpriteRenderer>().sprite = Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + destinyTemp.getName() + "_face");
+                characterSelectButton[i].GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getFaceImageByDestiny(curCharacterBigIdx * 9 + i);
+                    //Resources.Load<Sprite>("sprite/TestSprite/CharacterImg/faceImage/spr_" + destinyTemp.getName() + "_face");
                 /*
                 if (curCharacterBigIdx * 9 + i == 0)
                 {
@@ -383,8 +385,12 @@ public class LibraryManager : MonoBehaviour
 
     public void clickNextButton(int dir)
     {
-        if (curCharacterBigIdx == 0) curCharacterBigIdx = 1;
-        else curCharacterBigIdx = 0;
+        
+        curCharacterBigIdx += dir;
+        
+        if (curCharacterBigIdx > 3) curCharacterBigIdx = 0;
+        if (curCharacterBigIdx < 0) curCharacterBigIdx = 3;
+
         updateCharacterSelectImage();
         hoverOutCurCharacter();
     }

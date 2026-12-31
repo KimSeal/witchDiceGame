@@ -64,7 +64,7 @@ public class KillAnimationManager : MonoBehaviour
     {
         background.SetActive(true);
         background.GetComponent<Animator>().Play("0");
-        attackCharacterBackObj.GetComponent<SpriteRenderer>().sprite = attackCharacter.getBackSprite();
+        attackCharacterBackObj.GetComponent<SpriteRenderer>().sprite = CharacterManager.Instance.getBackSprite(attackCharacter);
         deadCharacterObj.GetComponent<Animator>().runtimeAnimatorController = deadCharacter.getAnimator(true);
         deadCharacterObj.GetComponent<Animator>().Play("Idle");
             //Resources.Load<RuntimeAnimatorController>("sprite/TestSprite/CharacterImg/" + deadCharacter.getName() + "/animator_" + deadCharacter.getName());
