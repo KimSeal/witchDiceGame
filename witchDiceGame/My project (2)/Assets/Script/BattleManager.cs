@@ -2707,7 +2707,7 @@ public class BattleManager : MonoBehaviour
                 {
                     myFireObj[curDiceNum / 10, curDiceNum % 10].Play(true);
                     shakeObject(myDiceUI[i]);
-                    myDiceUI[i].GetComponent<SpriteRenderer>().sprite = myCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(1);
+                    myDiceUI[i].GetComponent<SpriteRenderer>().sprite = myCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(2);
                     yield return new WaitForSeconds(0.2f);
                 }
 
@@ -2725,7 +2725,7 @@ public class BattleManager : MonoBehaviour
                 {
                     enemyFireObj[curDiceNum / 10, curDiceNum % 10].Play(true);
                     shakeObject(enemyDiceUI[i]);
-                    enemyDiceUI[i].GetComponent<SpriteRenderer>().sprite = enemyCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(1);
+                    enemyDiceUI[i].GetComponent<SpriteRenderer>().sprite = enemyCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(2);
                     yield return new WaitForSeconds(0.2f);
                 }
             }
@@ -2780,7 +2780,7 @@ public class BattleManager : MonoBehaviour
                 {
                     int curDiceNum = myDiceTake[i];
                     //string skillNameTake = myCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSkillName();
-                    myDiceUI[i].GetComponent<SpriteRenderer>().sprite = myCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(1);
+                    myDiceUI[i].GetComponent<SpriteRenderer>().sprite = myCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(2);
                         //Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillNameTake);
                 }
 
@@ -2790,7 +2790,7 @@ public class BattleManager : MonoBehaviour
                 {
                     int curDiceNum = enemyDiceTake[i];
                    // string skillNameTake = enemyCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSkillName();
-                    enemyDiceUI[i].GetComponent<SpriteRenderer>().sprite = enemyCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(1);
+                    enemyDiceUI[i].GetComponent<SpriteRenderer>().sprite = enemyCharacter[curDiceNum / 10].skillUse(curDiceNum % 10).getSprite(2);
                         //Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + skillNameTake);
                 }
             }
@@ -3733,6 +3733,8 @@ public class BattleManager : MonoBehaviour
             if (skillType == 12) { specialTextManager.GetComponent<ExampleTextManager>().printBattleUpgrade(5, myTeam, idx, -1 * val, height); return true; } //atk
             if (skillType == 14) { specialTextManager.GetComponent<ExampleTextManager>().printBattleUpgrade(6, myTeam, idx, -1* val, height); return true; } //mag
             if (skillType == 15) { specialTextManager.GetComponent<ExampleTextManager>().printBattleUpgrade(7, myTeam, idx, -1* val, height); return true; } //speed
+
+            if (skillType == 1001) { specialTextManager.GetComponent<ExampleTextManager>().printBattleUpgrade(1001, myTeam, idx, val, height); return true; }    //poison
         }
         return false;
     }
@@ -4176,6 +4178,51 @@ public class BattleManager : MonoBehaviour
 
     private long[] preDamageArr = new long[8];
     private long passiveCoroutineDamage;
+
+    private int specialStateWork(int characterVal)
+    {
+        int returnVal = -1; // 0 : 작동했으나 상태해제는 X, 1 : 상태 해제
+        long printVal = 0;
+        if (characterVal < 4) {
+            if(myCharacter[characterVal] == null || myCharacter[characterVal].getCurState() != 0)
+            {
+                return returnVal;
+            }
+            if (myCharacter[characterVal].getCharacter_battle().getSpecialState() > 0)//독 관련
+            {
+                printVal = myCharacter[characterVal].runSpecialState();
+                if(printVal > 0) {
+                    myCharacterObjUI[characterVal].GetComponent<Animator>().Play("Hit");
+                    makeCalculateText(true, myCharacter[characterVal].getCharacter_battle().getSpecialState() + 1000, characterVal, printVal, 0);
+                }
+                returnVal = myCharacter[characterVal].addSpecialStateVal(-1);
+            }
+        }
+        else if (characterVal < 8)
+        {
+            characterVal -= 4;
+            if (enemyCharacter[characterVal] == null || enemyCharacter[characterVal].getCurState() != 0)
+            {
+                return returnVal;
+            }
+            if (enemyCharacter[characterVal].getCharacter_battle().getSpecialState() > 0)//독 관련
+            {
+                
+                printVal = enemyCharacter[characterVal].runSpecialState();
+                if (printVal > 0)
+                {
+                    enemyCharacterObjUI[characterVal].GetComponent<Animator>().Play("Hit");
+                    makeCalculateText(false, enemyCharacter[characterVal].getCharacter_battle().getSpecialState() + 1000, characterVal, printVal, 0);
+                }
+                returnVal = enemyCharacter[characterVal].addSpecialStateVal(-1);
+            }
+        }
+        if (returnVal == 1) {
+            //상태 해제
+        }
+        return returnVal; //specialState가 아닌 경우
+    }
+
     private IEnumerator battlePhase()
     {
         bool tutorial9BugFix = false;
@@ -4600,7 +4647,14 @@ public class BattleManager : MonoBehaviour
                 nextDice++;
             }
             fireMove(-999);
-
+            for (int i=0;i<8;i++) //독 등 특수 상태에 따른 데미지
+            {
+                if (specialStateWork(i) >= 0) //상태 이상이 있다면
+                {
+                    updateHp();
+                    yield return new WaitForSeconds(1.0f);
+                }
+            }
 
             for (int i = 0; i < 4; i++)
             {

@@ -230,7 +230,7 @@ public class ToolBarManager : MonoBehaviour
         toolBarDiceInfo.SetActive(false);
         toolBarCharacterInfo.SetActive(false);
 
-        toolBarImage.GetComponent<Image>().sprite = skill.getSprite(1);
+        toolBarImage.GetComponent<Image>().sprite = skill.getSprite(2);
         toolBarTitle.text = skill.getSkillName();
         for (int i = 0; i < 4; i++)
         {

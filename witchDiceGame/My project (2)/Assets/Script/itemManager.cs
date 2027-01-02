@@ -592,7 +592,7 @@ public class itemManager : MonoBehaviour
         //스킬, 장비 이미지 업데이트
         for (int i = 0; i < 2; i++)
         {
-            characterSkill[i].GetComponent<Image>().sprite = tempCharacter.skillUse(i).getSprite(1); 
+            characterSkill[i].GetComponent<Image>().sprite = tempCharacter.skillUse(i).getSprite(2); 
             //Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + tempCharacter.getSkillName(i));
         }
         for (int i = 0; i < 2; i++)

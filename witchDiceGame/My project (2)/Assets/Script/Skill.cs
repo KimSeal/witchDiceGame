@@ -153,6 +153,7 @@ public class Skill
 {
     public int SkillIdx;
     public string SkillName;
+    public int SkillImageType;
     public int NeedDiceNum;
     public int[] NeedDice = new int[4];
 
@@ -183,6 +184,8 @@ public class Skill
     {
        this.SkillIdx = skillReader.SkillIdx;
         this.SkillName = skillReader.SkillName;
+        this.SkillImageType = skillReader.SkillImageType;
+
         this.NeedDiceNum = skillReader.NeedDiceNum;
         this.NeedDice[0] = skillReader.NeedDice0;
         this.NeedDice[1] = skillReader.NeedDice1;
@@ -222,6 +225,8 @@ public class Skill
 
         this.SkillIdx = skillReader.SkillIdx;
         this.SkillName = skillReader.SkillName;
+        this.SkillImageType = skillReader.SkillImageType;
+
         this.NeedDiceNum = skillReader.NeedDiceNum;
         this.NeedDice[0] = skillReader.NeedDice[0];
         this.NeedDice[1] = skillReader.NeedDice[1];
@@ -283,7 +288,11 @@ public class Skill
     {
         if (Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + SkillName) == null)
         {
-            if (noImageOpt == 1)
+            if(noImageOpt == 2)
+            {
+                return getSkillTypeSprite();
+            }
+            else if (noImageOpt == 1)
             {
                 return Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_noImage");
             }
@@ -293,6 +302,13 @@ public class Skill
             }
         }
         return Resources.Load<Sprite>("sprite/TestSprite/characterSkill/spr_skill_" + SkillName);
+    }
+
+    public Sprite getSkillTypeSprite()
+    {
+        Debug.Log("loadType");
+        Debug.Log("sprite/TestSprite/characterSkill/skillType/spr_skillType_" + SkillImageType.ToString());
+        return Resources.Load<Sprite>("sprite/TestSprite/characterSkill/skillType/spr_skillType_" + SkillImageType.ToString());
     }
 
     public string getSkillName()

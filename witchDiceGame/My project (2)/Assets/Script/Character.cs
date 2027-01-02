@@ -12,6 +12,8 @@ public class Character_battle{
     private int characterState;
     private int skillUseCount0 = 0;
     private int skillUseCount1 = 0;
+    private int specialState = 0;
+    private long specialStateVal = 0;
     public Character_battle()
     {
         originIdx = -999;
@@ -23,8 +25,15 @@ public class Character_battle{
 
         skillUseCount0 = 0;
         skillUseCount1 = 0;
+
+        specialState = 0;
+        specialStateVal = 0;
     }
 
+    public int getSpecialState() { return specialState; }
+    public void setSpecialState(int val) { specialState = val; }
+    public long getSpecialStateVal() { return specialStateVal; }
+    public void setSpecialStateVal(long val) { specialStateVal = val; }
     public int getSkillUseCount(int opt)
     {
         if (opt == 0) return skillUseCount0;
@@ -220,6 +229,50 @@ public abstract class Character
 
         this.getCharacter_battle().upgrade(6, (int)(AdventureReadyManager.Instance.changePosToLevel(1)));
     }
+
+    public int getSpecialState()
+    {
+        return character_battle.getSpecialState();
+    }
+    public void setSpecialState(int idx)
+    {
+        if (getSpecialState() != idx)
+        {
+            character_battle.setSpecialState(idx);
+            character_battle.setSpecialStateVal(0);
+        }
+    }
+    public long getSpecialStateVal()
+    {
+        return character_battle.getSpecialStateVal();
+    }
+    public int addSpecialStateVal(long addVal)
+    {
+        character_battle.setSpecialStateVal( character_battle.getSpecialStateVal() + addVal);
+        if (character_battle.getSpecialStateVal() <= 0) {
+            setSpecialState(0);
+            return 1; //상태 해제
+        }
+        return 0;
+    }
+
+    public long runSpecialState() //return damage
+    {
+        if (getSpecialState() == 1) {  //독이면
+            if (getMaxHp() * getSpecialStateVal() / 100 > 0)
+            {
+                downGrade(0, getMaxHp() * getSpecialStateVal() / 100); //downGrade
+                return getMaxHp() * getSpecialStateVal() / 100;
+            }
+            else
+            {
+                downGrade(0, 1);
+                return 1;
+            }
+        }
+        return -1;
+    }
+
     public void upgradeSkill(int skillIdx)
     {
         if (skillIdx >= 0)
@@ -419,6 +472,7 @@ public abstract class Character
         return 0;
     }
     public int TakeSkillPacket(TakeSkillPacket takeSkillPacket) //return -2 : state변화만  -1 : 아무것도 해당 X 0 : 타격성공+생존 1 : 사망 2: 회피 3:버프 4: 방어구로 가드
+        //1001: 독
     {
 
         if (takeSkillPacket.getSkillType() == 0 )//|| takeSkillPacket.getSkillType() == 1000)
@@ -503,6 +557,12 @@ public abstract class Character
         {
             this.downGrade(7, takeSkillPacket.getVal());
             return 3;
+        }
+        else if (takeSkillPacket.getSkillType() == 1001) //독인경우
+        {
+            this.setSpecialState(1);
+            this.addSpecialStateVal(takeSkillPacket.getVal());
+            return 1001;
         }
 
         else if (takeSkillPacket.getSkillType() >= 10000) //적 대상 소환

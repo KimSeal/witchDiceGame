@@ -19,6 +19,7 @@ public class SkillReader
 {
     public int SkillIdx;
     public string SkillName;
+    public int SkillImageType;
 
     public int myEffType;
     public int enemyEffType;
